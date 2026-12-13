@@ -3,9 +3,9 @@
  * =========================================================================
  * GITHUB WEBHOOK AUTO-DEPLOY SCRIPT - SOPODATA BAZNAS SUMBAWA (LARAVEL)
  * =========================================================================
- * Subdomain : https://sopodata.baznassumbawa.id
- * Endpoint  : https://sopodata.baznassumbawa.id/deploy.php
- * Path cPanel: /home/n1579664/public_html/sopodata.baznassumbawa.id
+ * Subdomain / URL : https://baznassumbawa.id/sopodata
+ * Endpoint        : https://baznassumbawa.id/sopodata/deploy.php
+ * Path cPanel     : /home/n1579664/public_html/sopodata
  * =========================================================================
  */
 

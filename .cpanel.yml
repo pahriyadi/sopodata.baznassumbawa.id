@@ -1,5 +1,5 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/n1579664/public_html/sopodata.baznassumbawa.id/
+    - export DEPLOYPATH=/home/n1579664/public_html/sopodata/
     - /bin/rsync -av --exclude='.git' --exclude='.cpanel.yml' --exclude='.env' --exclude='storage/logs/*' --exclude='storage/framework/cache/*' --exclude='storage/framework/sessions/*' --exclude='storage/framework/views/*' * $DEPLOYPATH
