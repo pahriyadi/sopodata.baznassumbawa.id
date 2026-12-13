@@ -4,9 +4,10 @@ AddHandler application/x-httpd-alt-php82___lsphp .php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Blokir akses langsung ke file/folder sensitif Laravel
+    # Blokir akses langsung ke file/folder sensitif Laravel (izinkan /storage/* menuju public/storage/*)
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml) - [F,L,NC]
-    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)/ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)/ - [F,L,NC]
+    RewriteRule ^storage/(app/private|framework|logs)/ - [F,L,NC]
 
     # Arahkan seluruh request di /sopodata ke folder public/
     RewriteCond %{REQUEST_URI} !/public/
