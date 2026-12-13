@@ -12,11 +12,16 @@
 <div class="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
     <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
         <div class="mb-6 text-center">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold text-white">
-                SD
-            </div>
-            <h1 class="text-xl font-bold text-slate-900">Masuk ke SopoData</h1>
-            <p class="mt-1 text-xs text-slate-500">Sistem Informasi Manajemen BAZNAS Kabupaten Sumbawa</p>
+            @php($sysLogin = \App\Models\SystemSetting::first())
+            @if ($sysLogin?->site_logo_path)
+                <img src="{{ asset('storage/'.$sysLogin->site_logo_path) }}" alt="{{ $sysLogin->app_name ?? 'SopoData' }}" class="mx-auto mb-3 h-14 w-14 rounded-xl border border-slate-200 bg-white object-contain p-1.5 shadow-sm">
+            @else
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold text-white">
+                    SD
+                </div>
+            @endif
+            <h1 class="text-xl font-bold text-slate-900">Masuk ke {{ $sysLogin?->app_name ?? 'SopoData' }}</h1>
+            <p class="mt-1 text-xs text-slate-500">{{ $sysLogin?->app_subtitle ?? 'Sistem Informasi Manajemen BAZNAS Kabupaten Sumbawa' }}</p>
         </div>
 
         @if (session('success'))

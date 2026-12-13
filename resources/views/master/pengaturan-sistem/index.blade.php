@@ -6,7 +6,7 @@
 @section('content')
 <div class="grid gap-6 lg:grid-cols-3">
     <div class="lg:col-span-2 space-y-6">
-        <form method="POST" action="{{ route('master.sistem.update') }}" class="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+        <form method="POST" action="{{ route('master.sistem.update') }}" enctype="multipart/form-data" class="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
             @csrf
             @method('PUT')
 
@@ -45,6 +45,35 @@
                 <div>
                     <label class="block font-semibold text-slate-700">Teks Footer Aplikasi *</label>
                     <input type="text" name="footer_text" value="{{ old('footer_text', $setting->footer_text) }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+                    <label class="block font-semibold text-slate-700">Logo Website (PNG/JPG/SVG/WebP, maks 2MB)</label>
+                    @if ($setting->site_logo_path)
+                        <div class="flex items-center gap-3">
+                            <img src="{{ asset('storage/'.$setting->site_logo_path) }}" alt="Logo Website" class="h-12 w-12 rounded-lg border border-slate-200 bg-white object-contain p-1">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-700 cursor-pointer">
+                                <input type="checkbox" name="remove_site_logo" value="1" class="rounded border-slate-300 text-rose-600">
+                                Hapus logo saat simpan
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" name="site_logo" accept=".png,.jpg,.jpeg,.webp,.svg" class="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+                    <label class="block font-semibold text-slate-700">Favicon Tab Browser (ICO/PNG/SVG, maks 1MB)</label>
+                    @if ($setting->site_favicon_path)
+                        <div class="flex items-center gap-3">
+                            <img src="{{ asset('storage/'.$setting->site_favicon_path) }}" alt="Favicon" class="h-9 w-9 rounded-lg border border-slate-200 bg-white object-contain p-1">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-700 cursor-pointer">
+                                <input type="checkbox" name="remove_site_favicon" value="1" class="rounded border-slate-300 text-rose-600">
+                                Hapus favicon saat simpan
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" name="site_favicon" accept=".ico,.png,.svg,.webp,.jpg,.jpeg" class="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
                 </div>
             </div>
 
@@ -174,6 +203,44 @@
                     </div>
                 </div>
                 <p class="text-[11px] text-slate-500">Pastikan di Google Cloud Console → <em>Authorized JavaScript origins</em> sudah terdaftar: <code class="rounded bg-slate-100 px-1 py-0.5 font-mono">https://baznassumbawa.id</code>. Hanya email Google yang sudah terdaftar di Manajemen Pengguna yang dapat masuk.</p>
+            </div>
+
+            <div class="border-t border-slate-200 pt-4 space-y-3 text-xs">
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900">Visibilitas Website &amp; SEO (Mesin Pencari &amp; Media Sosial)</h4>
+                    <p class="text-[11px] text-slate-500">Mengatur judul, deskripsi pencarian Google, preview tautan saat dibagikan di WhatsApp/Media Sosial (Open Graph), dan izin indeks mesin pencari.</p>
+                </div>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700">SEO Meta Title</label>
+                        <input type="text" name="seo_meta_title" value="{{ old('seo_meta_title', $setting->seo_meta_title) }}" placeholder="SopoData — BAZNAS Kabupaten Sumbawa" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700">SEO Meta Keywords (pisahkan dengan koma)</label>
+                        <input type="text" name="seo_meta_keywords" value="{{ old('seo_meta_keywords', $setting->seo_meta_keywords) }}" placeholder="BAZNAS Sumbawa, SopoData, Zakat, Mustahik, Penyaluran" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700">SEO Meta Description</label>
+                    <textarea name="seo_meta_description" rows="2" placeholder="Sistem Informasi Manajemen Satu Data dan Layanan Penyaluran Zakat, Infak, dan Sedekah BAZNAS Kabupaten Sumbawa." class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">{{ old('seo_meta_description', $setting->seo_meta_description) }}</textarea>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+                    <label class="block font-semibold text-slate-700">Gambar Preview Share / Open Graph (WhatsApp, Facebook, Telegram — disarankan 1200×630 px)</label>
+                    @if ($setting->seo_og_image_path)
+                        <div class="flex items-center gap-3">
+                            <img src="{{ asset('storage/'.$setting->seo_og_image_path) }}" alt="OG Image" class="h-14 w-24 rounded-lg border border-slate-200 bg-white object-cover">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-700 cursor-pointer">
+                                <input type="checkbox" name="remove_seo_og_image" value="1" class="rounded border-slate-300 text-rose-600">
+                                Hapus gambar preview saat simpan
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" name="seo_og_image" accept=".png,.jpg,.jpeg,.webp" class="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                </div>
+                <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+                    <input type="checkbox" name="seo_robots_index" value="1" @checked(old('seo_robots_index', $setting->seo_robots_index ?? true)) class="rounded border-slate-300 text-emerald-700">
+                    Izinkan Mesin Pencari (Google / Bing) Mengindeks Website Ini (<code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px]">index, follow</code>)
+                </label>
             </div>
 
             <div class="flex justify-end">

@@ -1,9 +1,36 @@
+@php
+    $sys = \App\Models\SystemSetting::first();
+    $appName = $sys?->app_name ?? 'SopoData';
+    $appSubtitle = $sys?->app_subtitle ?? 'Kabupaten Sumbawa';
+    $headerColor = $sys?->header_color ?? '#005331';
+    $footerText = $sys?->footer_text ?? 'BAZNAS Kabupaten Sumbawa — Sistem Informasi Manajemen Satu Data (SopoData).';
+    $seoTitle = $sys?->seo_meta_title ?: ($appName.' — '.$appSubtitle);
+    $seoDescription = $sys?->seo_meta_description ?: 'Sistem Informasi Manajemen Satu Data dan Layanan Penyaluran Zakat, Infak, dan Sedekah BAZNAS Kabupaten Sumbawa.';
+    $seoKeywords = $sys?->seo_meta_keywords ?: 'BAZNAS Sumbawa, SopoData, Zakat, Infak, Sedekah, Mustahik';
+    $seoRobots = ($sys?->seo_robots_index ?? true) ? 'index, follow' : 'noindex, nofollow';
+    $ogImage = $sys?->seo_og_image_path
+        ? asset('storage/'.$sys->seo_og_image_path)
+        : ($sys?->site_logo_path ? asset('storage/'.$sys->site_logo_path) : null);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'SopoData — BAZNAS Kabupaten Sumbawa')</title>
+    <title>@yield('title', $seoTitle)</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="keywords" content="{{ $seoKeywords }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="@yield('title', $seoTitle)">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if ($ogImage)
+        <meta property="og:image" content="{{ $ogImage }}">
+    @endif
+    @if ($sys?->site_favicon_path)
+        <link rel="icon" href="{{ asset('storage/'.$sys->site_favicon_path) }}">
+    @endif
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,15 +42,19 @@
     </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <header class="border-b-2 border-[#EAB308] bg-[#005331] text-white">
+    <header class="border-b-2 border-[#EAB308] text-white" style="background-color: {{ $headerColor }};">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
             <a href="{{ route('public.tracking') }}" class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAB308] text-[#005331] font-bold shadow-sm">
-                    <i data-lucide="database" class="h-5 w-5"></i>
-                </div>
+                @if ($sys?->site_logo_path)
+                    <img src="{{ asset('storage/'.$sys->site_logo_path) }}" alt="{{ $appName }}" class="h-10 w-10 rounded-xl bg-white object-contain p-1 shadow-sm">
+                @else
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAB308] text-[#005331] font-bold shadow-sm">
+                        <i data-lucide="database" class="h-5 w-5"></i>
+                    </div>
+                @endif
                 <div>
-                    <div class="text-sm font-bold tracking-tight">SopoData BAZNAS</div>
-                    <div class="text-xs text-emerald-100">Kabupaten Sumbawa</div>
+                    <div class="text-sm font-bold tracking-tight">{{ $appName }}</div>
+                    <div class="text-xs text-emerald-100">{{ $appSubtitle }}</div>
                 </div>
             </a>
             <div class="flex items-center gap-3">
@@ -48,7 +79,7 @@
     </main>
 
     <footer class="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} BAZNAS Kabupaten Sumbawa — Sistem Informasi Manajemen Satu Data (SopoData).
+        &copy; {{ date('Y') }} {{ $footerText }}
     </footer>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

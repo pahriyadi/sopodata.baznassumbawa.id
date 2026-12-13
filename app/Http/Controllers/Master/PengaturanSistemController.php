@@ -8,6 +8,7 @@ use App\Models\SystemSetting;
 use App\Services\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -47,10 +48,38 @@ class PengaturanSistemController extends Controller
             'closing_jam_mulai' => ['required', 'date_format:H:i'],
             'google_login_mode' => ['nullable', 'in:both,staff_google_only,google_only'],
             'google_client_id' => ['nullable', 'string', 'max:255'],
+            'seo_meta_title' => ['nullable', 'string', 'max:150'],
+            'seo_meta_description' => ['nullable', 'string', 'max:500'],
+            'seo_meta_keywords' => ['nullable', 'string', 'max:255'],
+            'site_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'site_favicon' => ['nullable', 'file', 'mimes:png,ico,svg,webp,jpg,jpeg', 'max:1024'],
+            'seo_og_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $setting = SystemSetting::firstOrFail();
-        $setting->update($validated + [
+
+        $fileUpdates = [];
+        foreach ([
+            'site_logo' => ['column' => 'site_logo_path', 'remove' => 'remove_site_logo'],
+            'site_favicon' => ['column' => 'site_favicon_path', 'remove' => 'remove_site_favicon'],
+            'seo_og_image' => ['column' => 'seo_og_image_path', 'remove' => 'remove_seo_og_image'],
+        ] as $input => $meta) {
+            $col = $meta['column'];
+            if ($request->boolean($meta['remove']) && $setting->{$col}) {
+                Storage::disk('public')->delete($setting->{$col});
+                $fileUpdates[$col] = null;
+            }
+            if ($request->hasFile($input)) {
+                if ($setting->{$col}) {
+                    Storage::disk('public')->delete($setting->{$col});
+                }
+                $fileUpdates[$col] = $request->file($input)->store('branding', 'public');
+            }
+        }
+
+        $data = collect($validated)->except(['site_logo', 'site_favicon', 'seo_og_image'])->all();
+
+        $setting->update($data + $fileUpdates + [
             'notifikasi_aktif' => $request->boolean('notifikasi_aktif'),
             'notif_registrasi' => $request->boolean('notif_registrasi'),
             'notif_pleno' => $request->boolean('notif_pleno'),
@@ -62,6 +91,7 @@ class PengaturanSistemController extends Controller
             'google_login_enabled' => $request->boolean('google_login_enabled'),
             'google_login_mode' => $validated['google_login_mode'] ?? 'both',
             'google_client_id' => trim((string) ($validated['google_client_id'] ?? '')),
+            'seo_robots_index' => $request->boolean('seo_robots_index'),
         ]);
 
         return back()->with('success', 'Pengaturan dasar sistem & API notifikasi berhasil disimpan.');

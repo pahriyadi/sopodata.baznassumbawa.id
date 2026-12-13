@@ -12,6 +12,8 @@ class SystemSetting extends Model
         'app_version',
         'header_color',
         'footer_text',
+        'site_logo_path',
+        'site_favicon_path',
         'notifikasi_aktif',
         'webhook_url',
         'whatsapp_gateway_url',
@@ -30,6 +32,11 @@ class SystemSetting extends Model
         'google_login_enabled',
         'google_login_mode',
         'google_client_id',
+        'seo_meta_title',
+        'seo_meta_description',
+        'seo_meta_keywords',
+        'seo_og_image_path',
+        'seo_robots_index',
     ];
 
     protected function casts(): array
@@ -46,6 +53,7 @@ class SystemSetting extends Model
             'closing_hari' => 'integer',
             'closing_buka_darurat' => 'boolean',
             'google_login_enabled' => 'boolean',
+            'seo_robots_index' => 'boolean',
         ];
     }
 

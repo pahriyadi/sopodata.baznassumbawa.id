@@ -41,6 +41,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard — '.$appName.' '.$appSubtitle)</title>
+    @if ($sys?->site_favicon_path)
+        <link rel="icon" href="{{ asset('storage/'.$sys->site_favicon_path) }}">
+    @endif
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -271,9 +274,13 @@
 
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 transform border-r border-[#E3EBE7] bg-white shadow-sm transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 flex flex-col shrink-0">
             <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-white" style="background: linear-gradient(135deg, var(--baznas-dark) 0%, #00812E 100%);">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 text-sm font-bold text-[#FDE047] shadow-sm">
-                    <i data-lucide="database" class="h-5 w-5"></i>
-                </div>
+                @if ($sys?->site_logo_path)
+                    <img src="{{ asset('storage/'.$sys->site_logo_path) }}" alt="{{ $appName }}" class="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm">
+                @else
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 text-sm font-bold text-[#FDE047] shadow-sm">
+                        <i data-lucide="database" class="h-5 w-5"></i>
+                    </div>
+                @endif
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <span class="truncate text-sm font-bold tracking-tight">{{ $appName }}</span>
