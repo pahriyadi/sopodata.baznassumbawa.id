@@ -1,3 +1,6 @@
+# Gunakan PHP 8.2 khusus folder sopodata (agar domain utama tetap di PHP 8.1)
+AddHandler application/x-httpd-alt-php82___lsphp .php
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
