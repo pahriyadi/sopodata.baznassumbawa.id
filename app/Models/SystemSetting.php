@@ -27,6 +27,9 @@ class SystemSetting extends Model
         'closing_hari',
         'closing_jam_mulai',
         'closing_buka_darurat',
+        'google_login_enabled',
+        'google_login_mode',
+        'google_client_id',
     ];
 
     protected function casts(): array
@@ -42,6 +45,7 @@ class SystemSetting extends Model
             'pleno_buka_darurat' => 'boolean',
             'closing_hari' => 'integer',
             'closing_buka_darurat' => 'boolean',
+            'google_login_enabled' => 'boolean',
         ];
     }
 

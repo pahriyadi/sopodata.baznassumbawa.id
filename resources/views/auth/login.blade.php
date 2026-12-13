@@ -3,6 +3,12 @@
 @section('title', 'Login Petugas — SopoData BAZNAS Sumbawa')
 
 @section('content')
+@php
+    $hideManualFormByDefault = ($isGoogleAuthActive ?? false)
+        && ($googleLoginMode ?? 'both') === 'google_only'
+        && ! $errors->has('login')
+        && ! $errors->has('password');
+@endphp
 <div class="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
     <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
         <div class="mb-6 text-center">
@@ -19,7 +25,35 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
+        @error('google')
+            <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {{ $message }}
+            </div>
+        @enderror
+
+        @if ($isGoogleAuthActive ?? false)
+            <div class="mb-4">
+                <form method="POST" action="{{ route('login.google') }}" id="googleLoginForm">
+                    @csrf
+                    <input type="hidden" name="google_credential" id="google_credential" value="">
+                </form>
+                <div id="googleButtonContainer" class="flex justify-center"></div>
+                @if (($googleLoginMode ?? 'both') === 'staff_google_only')
+                    <p class="mt-2 text-center text-[11px] text-slate-500">Staf wajib masuk menggunakan email Google resmi yang terdaftar.</p>
+                @endif
+            </div>
+
+            <div id="googleDivider" class="relative my-5 {{ $hideManualFormByDefault ? 'hidden' : '' }}">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-slate-200"></div>
+                </div>
+                <div class="relative flex justify-center text-[10px] font-semibold uppercase tracking-wider">
+                    <span class="bg-white px-2 text-slate-400">Atau masuk dengan password</span>
+                </div>
+            </div>
+        @endif
+
+        <form id="manualLoginForm" method="POST" action="{{ route('login.attempt') }}" class="space-y-4 {{ $hideManualFormByDefault ? 'hidden' : '' }}">
             @csrf
             <div>
                 <label for="login" class="block text-xs font-semibold text-slate-700">Username atau Email</label>
@@ -53,11 +87,59 @@
             </button>
         </form>
 
-        <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-            <div class="font-semibold text-slate-800 mb-1">Akun Awal (Seeder):</div>
-            <div>Username: <code class="font-mono text-emerald-800">admin</code> / <code class="font-mono text-emerald-800">layanan</code> / <code class="font-mono text-emerald-800">pimpinan</code> / <code class="font-mono text-emerald-800">penyaluran</code></div>
-            <div>Password: <code class="font-mono text-emerald-800">password</code></div>
-        </div>
+        @if ($hideManualFormByDefault)
+            <div class="mt-4 text-center">
+                <button type="button" onclick="toggleManualLogin()" class="text-xs font-medium text-slate-500 hover:text-emerald-700 underline">
+                    Masuk sebagai Admin dengan Password
+                </button>
+            </div>
+        @endif
     </div>
 </div>
+
+@if ($isGoogleAuthActive ?? false)
+<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+<script>
+function handleGoogleCredentialResponse(response) {
+    if (response && response.credential) {
+        document.getElementById('google_credential').value = response.credential;
+        document.getElementById('googleLoginForm').submit();
+    }
+}
+
+function renderGoogleButton() {
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
+    var container = document.getElementById('googleButtonContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        type: 'standard',
+        shape: 'rectangular',
+        text: 'signin_with',
+        logo_alignment: 'left',
+        width: Math.min(360, container.offsetWidth || 340)
+    });
+}
+
+function initGoogleSignIn() {
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) return;
+    google.accounts.id.initialize({
+        client_id: @json($googleClientId),
+        callback: handleGoogleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true
+    });
+    renderGoogleButton();
+}
+
+function toggleManualLogin() {
+    var form = document.getElementById('manualLoginForm');
+    var divider = document.getElementById('googleDivider');
+    if (form) form.classList.toggle('hidden');
+    if (divider) divider.classList.toggle('hidden');
+}
+</script>
+@endif
 @endsection

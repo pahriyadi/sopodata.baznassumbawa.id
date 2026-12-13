@@ -45,6 +45,8 @@ class PengaturanSistemController extends Controller
             'pleno_hari' => ['required', 'integer', 'between:1,7'],
             'closing_hari' => ['required', 'integer', 'between:1,7'],
             'closing_jam_mulai' => ['required', 'date_format:H:i'],
+            'google_login_mode' => ['nullable', 'in:both,staff_google_only,google_only'],
+            'google_client_id' => ['nullable', 'string', 'max:255'],
         ]);
 
         $setting = SystemSetting::firstOrFail();
@@ -57,6 +59,9 @@ class PengaturanSistemController extends Controller
             'notif_sppd' => $request->boolean('notif_sppd'),
             'pleno_buka_darurat' => $request->boolean('pleno_buka_darurat'),
             'closing_buka_darurat' => $request->boolean('closing_buka_darurat'),
+            'google_login_enabled' => $request->boolean('google_login_enabled'),
+            'google_login_mode' => $validated['google_login_mode'] ?? 'both',
+            'google_client_id' => trim((string) ($validated['google_client_id'] ?? '')),
         ]);
 
         return back()->with('success', 'Pengaturan dasar sistem & API notifikasi berhasil disimpan.');
