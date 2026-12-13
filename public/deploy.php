@@ -112,7 +112,10 @@ if (file_exists('/usr/local/cpanel/3rdparty/bin/git')) {
 }
 
 $php_bin = defined('PHP_BINARY') && PHP_BINARY ? PHP_BINARY : 'php';
-$cmd = "{$git_bin} fetch origin main && {$git_bin} reset --hard origin/main && {$git_bin} pull origin main && {$php_bin} artisan migrate --force && {$php_bin} artisan optimize:clear && {$php_bin} artisan config:cache && {$php_bin} artisan route:cache && {$php_bin} artisan view:cache";
+if (file_exists('/opt/alt/php82/usr/bin/php')) {
+    $php_bin = '/opt/alt/php82/usr/bin/php';
+}
+$cmd = "{$git_bin} fetch origin main && {$git_bin} reset --hard origin/main && {$git_bin} pull origin main && {$php_bin} artisan migrate --force && {$php_bin} artisan optimize:clear && {$php_bin} artisan config:cache && {$php_bin} artisan view:cache";
 $run_result = run_deploy_command($cmd, $repo_dir);
 
 if ($run_result['method'] === 'cron_queue') {
