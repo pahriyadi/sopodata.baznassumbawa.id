@@ -91,8 +91,10 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <code class="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200">{{ $d->kode_dokumen }}</code>
+                            @php($dokPayload = ['kode_dokumen' => $d->kode_dokumen, 'nama_dokumen' => $d->nama_dokumen, 'keterangan' => $d->keterangan])
+                            @php($dokUpdateUrl = route('master.dokumen.update', $d))
                             <button type="button"
-                                @click='openEditDok(@json(["kode_dokumen" => $d->kode_dokumen, "nama_dokumen" => $d->nama_dokumen, "keterangan" => $d->keterangan]), @json(route("master.dokumen.update", $d)))'
+                                @click="openEditDok({{ \Illuminate\Support\Js::from($dokPayload) }}, {{ \Illuminate\Support\Js::from($dokUpdateUrl) }})"
                                 title="Edit Dokumen"
                                 class="inline-flex items-center rounded-lg border border-slate-300 bg-white p-1 text-slate-700 hover:bg-slate-100">
                                 <i data-lucide="pencil" class="h-3 w-3"></i>
@@ -222,16 +224,18 @@
                                 </span>
                             </td>
                             <td class="py-2.5 text-right whitespace-nowrap space-x-1">
+                                @php($jpPayload = [
+                                    'program_bantuan_id' => $jp->program_bantuan_id,
+                                    'kode_jenis' => $jp->kode_jenis,
+                                    'nama_jenis' => $jp->nama_jenis,
+                                    'judul_disposisi' => $jp->judul_disposisi,
+                                    'butuh_rekomendasi_eksternal' => (bool) $jp->butuh_rekomendasi_eksternal,
+                                    'butuh_rumah_singgah' => (bool) $jp->butuh_rumah_singgah,
+                                    'dokumen_ids' => $jp->referensiDokumens->pluck('id')->values()->all(),
+                                ])
+                                @php($jpUpdateUrl = route('master.jenis.update', $jp))
                                 <button type="button"
-                                    @click='openEditJenis(@json([
-                                        "program_bantuan_id" => $jp->program_bantuan_id,
-                                        "kode_jenis" => $jp->kode_jenis,
-                                        "nama_jenis" => $jp->nama_jenis,
-                                        "judul_disposisi" => $jp->judul_disposisi,
-                                        "butuh_rekomendasi_eksternal" => (bool) $jp->butuh_rekomendasi_eksternal,
-                                        "butuh_rumah_singgah" => (bool) $jp->butuh_rumah_singgah,
-                                        "dokumen_ids" => $jp->referensiDokumens->pluck("id")->values(),
-                                    ]), @json(route("master.jenis.update", $jp)))'
+                                    @click="openEditJenis({{ \Illuminate\Support\Js::from($jpPayload) }}, {{ \Illuminate\Support\Js::from($jpUpdateUrl) }})"
                                     title="Edit Jenis & Syarat Dokumen"
                                     class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px] font-semibold text-[#005331] hover:bg-emerald-100">
                                     <i data-lucide="pencil" class="h-3.5 w-3.5"></i> Edit
