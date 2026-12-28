@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -99,7 +100,10 @@ class PresensiController extends Controller
             'akurasi_meter' => ['nullable', 'integer', 'min:0'],
             'qr_token' => ['nullable', 'string', 'max:64'],
             'pegawai_qr_token' => ['nullable', 'string', 'max:64'],
+            'foto_selfie' => ['required', 'string'],
             'catatan' => ['nullable', 'string', 'max:255'],
+        ], [
+            'foto_selfie.required' => 'Foto selfie kamera depan wajib diambil sebelum mengirim presensi.',
         ]);
 
         if ($validated['jenis'] !== $activeWindow) {
@@ -115,35 +119,22 @@ class PresensiController extends Controller
             : ReferensiPegawai::findOrFail($validated['referensi_pegawai_id']);
 
         $usedToken = null;
-        $recordedMethod = 'gps_langsung';
+        $officeTokenOk = ! empty($validated['qr_token']) && hash_equals($setting->qr_secret_token, trim($validated['qr_token']));
+        $pegawaiTokenOk = ! empty($validated['pegawai_qr_token']) && ! empty($pegawai->qr_token) && hash_equals($pegawai->qr_token, trim($validated['pegawai_qr_token']));
 
-        if ($requestedMethod === 'gps_langsung') {
-            if (! $setting->allow_gps_self) {
-                return response()->json([
-                    'ok' => false,
-                    'message' => 'Metode Absen GPS Langsung sedang dinonaktifkan. Silakan gunakan Scan QR.',
-                ], 422);
+        if ($officeTokenOk || $pegawaiTokenOk) {
+            if (! $setting->allow_qr_scan && ! $setting->allow_gps_self) {
+                return response()->json(['ok' => false, 'message' => 'Presensi mandiri sedang dinonaktifkan.'], 422);
             }
-        } else {
-            if (! $setting->allow_qr_scan) {
-                return response()->json([
-                    'ok' => false,
-                    'message' => 'Metode Scan QR sedang dinonaktifkan.',
-                ], 422);
-            }
-
-            $officeTokenOk = ! empty($validated['qr_token']) && hash_equals($setting->qr_secret_token, trim($validated['qr_token']));
-            $pegawaiTokenOk = ! empty($validated['pegawai_qr_token']) && ! empty($pegawai->qr_token) && hash_equals($pegawai->qr_token, trim($validated['pegawai_qr_token']));
-
-            if (! $officeTokenOk && ! $pegawaiTokenOk) {
-                return response()->json([
-                    'ok' => false,
-                    'message' => 'QR Code tidak valid atau sudah diperbarui. Silakan scan ulang QR ID Card Anda atau QR Kantor.',
-                ], 422);
-            }
-
             $usedToken = $pegawaiTokenOk ? trim($validated['pegawai_qr_token']) : trim($validated['qr_token']);
-            $recordedMethod = $pegawaiTokenOk ? 'qr_idcard' : 'qr_kantor';
+            $recordedMethod = $pegawaiTokenOk ? 'qr_idcard' : 'qr_kantor_selfie';
+        } elseif ($setting->allow_gps_self) {
+            $recordedMethod = 'gps_selfie';
+        } else {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Silakan scan QR Code Resmi Presensi Kantor dengan kamera HP Anda terlebih dahulu.',
+            ], 422);
         }
 
         $jarak = PresensiSetting::haversineDistanceMeters(
@@ -176,6 +167,14 @@ class PresensiController extends Controller
             ], 422);
         }
 
+        $fotoPath = $this->storeSelfieBase64($validated['foto_selfie'], $pegawai->id, $nowWita);
+        if (! $fotoPath) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Format foto selfie tidak valid. Silakan ambil ulang foto dengan kamera depan.',
+            ], 422);
+        }
+
         $statusKehadiran = $validated['jenis'] === 'masuk'
             ? $setting->resolveMasukStatus($nowWita)
             : 'Pulang';
@@ -190,6 +189,7 @@ class PresensiController extends Controller
             'waktu_presensi' => $nowWita,
             'status_kehadiran' => $statusKehadiran,
             'metode' => $recordedMethod,
+            'foto_path' => $fotoPath,
             'latitude' => (float) $validated['latitude'],
             'longitude' => (float) $validated['longitude'],
             'jarak_meter' => $jarak,
@@ -458,6 +458,7 @@ class PresensiController extends Controller
                     'jenis' => strtoupper($p->jenis),
                     'status' => $p->status_kehadiran,
                     'metode' => self::metodeLabel($p->metode ?? 'qr_idcard'),
+                    'foto_url' => $p->foto_path ? asset('storage/'.$p->foto_path) : null,
                     'jarak' => $p->jarak_meter.' m',
                     'catatan' => $p->catatan ?: '',
                     'destroy_url' => route('presensi.destroy', $p),
@@ -533,6 +534,9 @@ class PresensiController extends Controller
 
     public function destroy(Request $request, Presensi $presensi): RedirectResponse|JsonResponse
     {
+        if ($presensi->foto_path) {
+            Storage::disk('public')->delete($presensi->foto_path);
+        }
         $presensi->delete();
 
         if ($request->expectsJson()) {
@@ -567,12 +571,32 @@ class PresensiController extends Controller
         ]);
     }
 
+    private function storeSelfieBase64(string $dataUrl, int $pegawaiId, Carbon $now): ?string
+    {
+        if (! preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', trim($dataUrl), $matches)) {
+            return null;
+        }
+
+        $ext = strtolower($matches[1]) === 'jpeg' ? 'jpg' : strtolower($matches[1]);
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || strlen($binary) < 500 || strlen($binary) > 5 * 1024 * 1024) {
+            return null;
+        }
+
+        $path = sprintf('presensi/%s/selfie-%d-%s.%s', $now->format('Y/m'), $pegawaiId, Str::random(10), $ext);
+        Storage::disk('public')->put($path, $binary);
+
+        return $path;
+    }
+
     private static function metodeLabel(string $metode): string
     {
         return match ($metode) {
             'qr_idcard' => 'QR ID Card',
             'qr_kantor' => 'QR Kantor',
+            'qr_kantor_selfie' => 'QR Kantor + Selfie',
             'gps_langsung' => 'GPS Langsung',
+            'gps_selfie' => 'GPS + Selfie',
             'kiosk' => 'Kiosk Meja Depan',
             'manual_admin' => 'Input Admin',
             default => ucfirst(str_replace('_', ' ', $metode)),

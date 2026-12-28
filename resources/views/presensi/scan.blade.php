@@ -5,8 +5,6 @@
 @section('content')
 @php
     $batasMasukLabel = $setting->jam_masuk_terlambat ?: ($setting->jam_masuk ?: '08:00');
-    $defaultMethod = $setting->allow_qr_scan ? 'qr' : ($setting->allow_gps_self ? 'gps_langsung' : 'qr');
-    $bothMethodsEnabled = $setting->allow_qr_scan && $setting->allow_gps_self;
 @endphp
 <div class="mx-auto max-w-md px-4 py-6 sm:py-8"
     x-data="presensiMobile({
@@ -18,12 +16,8 @@
         allowQr: {{ $setting->allow_qr_scan ? 'true' : 'false' }},
         allowGps: {{ $setting->allow_gps_self ? 'true' : 'false' }},
         requireAuth: {{ $requireAuth ? 'true' : 'false' }},
-        method: @js($defaultMethod),
         initialToken: @js($tokenValid ? $tokenParam : ''),
-        initialPegawaiToken: @js($matchedPegawai && !$requireAuth ? $pegawaiToken : ''),
         matchedPegawaiId: @js($matchedPegawai ? (string) $matchedPegawai->id : ''),
-        pegawaiMap: @js($pegawais->mapWithKeys(fn ($p) => [$p->qr_token => ['id' => (string) $p->id, 'nama' => $p->nama, 'jabatan' => $p->jabatan]])),
-        pegawaiIdMap: @js($pegawais->mapWithKeys(fn ($p) => [(string) $p->id => ['nama' => $p->nama, 'jabatan' => $p->jabatan]])),
         storeUrl: @js(route('presensi.scan.store')),
         csrf: @js(csrf_token())
     })">
@@ -108,7 +102,6 @@
                     </a>
                 </div>
             @elseif ($activeWindow === null)
-                <!-- Pesan Sesi Tutup -->
                 <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center text-xs text-rose-900 space-y-1">
                     <div class="font-bold text-sm">Presensi Sedang Non-Aktif</div>
                     <p class="text-[11px] text-rose-800">
@@ -142,7 +135,7 @@
                     </div>
                 </template>
 
-                <!-- Kartu Identitas Otomatis (Jika Wajib Login Aktif) -->
+                <!-- Kartu Identitas Otomatis -->
                 @if ($requireAuth && $matchedPegawai)
                     <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
                         <div class="flex items-center gap-3 min-w-0">
@@ -170,77 +163,83 @@
 
                 <!-- Form Presensi Aktif -->
                 <div x-show="!feedback || !feedback.ok" class="space-y-4">
-                    @if ($bothMethodsEnabled)
-                        <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1 text-xs font-semibold">
-                            <button type="button" @click="switchMethod('qr')"
-                                :class="method === 'qr' ? 'bg-white text-[#005331] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
-                                class="flex items-center justify-center gap-1.5 rounded-xl py-2.5 transition">
-                                <i data-lucide="qr-code" class="h-4 w-4"></i> Scan QR
-                            </button>
-                            <button type="button" @click="switchMethod('gps_langsung')"
-                                :class="method === 'gps_langsung' ? 'bg-white text-[#005331] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
-                                class="flex items-center justify-center gap-1.5 rounded-xl py-2.5 transition">
-                                <i data-lucide="navigation" class="h-4 w-4"></i> Absen GPS
-                            </button>
+                    <!-- Badge Status QR Kantor -->
+                    @if ($tokenValid)
+                        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#005331]">
+                            <i data-lucide="qr-code" class="h-4 w-4 shrink-0"></i>
+                            <span>QR Code Resmi Kantor Terverifikasi</span>
+                        </div>
+                    @elseif (!$setting->allow_gps_self)
+                        <div class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                            <i data-lucide="alert-triangle" class="h-4 w-4 shrink-0 text-amber-700"></i>
+                            <span>Silakan scan <strong>QR Code Resmi Presensi Kantor</strong> menggunakan kamera HP Anda terlebih dahulu.</span>
                         </div>
                     @endif
 
-                    <!-- METODE 1: SCAN QR -->
-                    <div x-show="method === 'qr'" class="space-y-3">
-                        <div class="rounded-2xl border p-3.5 text-xs"
-                            :class="(qrToken || pegawaiQrToken) ? 'border-emerald-200 bg-emerald-50 text-[#005331]' : 'border-slate-200 bg-slate-50 text-slate-700'">
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <div class="font-bold" x-text="pegawaiQrToken ? '✓ QR ID Card Terbaca' : (qrToken ? '✓ QR Kantor Terverifikasi' : 'Arahkan Kamera ke QR')"></div>
-                                    <div class="mt-0.5 text-[11px]" x-text="pegawaiQrToken ? 'Identitas otomatis terdeteksi.' : (qrToken ? 'Pilih nama Anda di bawah.' : 'Scan QR ID Card Staf atau QR Kantor.')"></div>
-                                </div>
-                                <button type="button" @click="toggleScanner()" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition"
-                                    :class="scannerOpen ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#00812E] hover:bg-[#005331]'">
-                                    <span x-text="scannerOpen ? 'Tutup Kamera' : ((qrToken || pegawaiQrToken) ? 'Scan Ulang' : 'Buka Kamera')"></span>
-                                </button>
+                    @if (!$requireAuth)
+                        <div class="text-xs">
+                            <label class="block font-semibold text-slate-700">Nama Staf / Pegawai *</label>
+                            <select x-model="pegawaiId" @change="savePegawai()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#00812E] focus:outline-none">
+                                <option value="">-- Pilih Nama Anda --</option>
+                                @foreach ($pegawais as $peg)
+                                    <option value="{{ $peg->id }}">{{ $peg->nama }} ({{ $peg->jabatan }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <!-- FOTO DIRI / SELFIE KAMERA DEPAN -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">Foto Diri (Kamera Depan) *</div>
+                                <div class="text-[11px] text-slate-500">Wajib ambil foto wajah saat berada di kantor.</div>
                             </div>
-                            <div x-show="scannerOpen" class="mt-3 overflow-hidden rounded-xl border border-slate-300 bg-black">
-                                <div id="qr-reader" class="w-full"></div>
+                            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                                :class="selfieDataUrl ? 'bg-emerald-100 text-[#005331]' : 'bg-amber-100 text-amber-800'"
+                                x-text="selfieDataUrl ? '✓ Foto Siap' : 'Belum Diambil'"></span>
+                        </div>
+
+                        <!-- Preview Kamera Depan Live -->
+                        <div x-show="cameraOpen && !selfieDataUrl" style="display:none;" class="space-y-2.5">
+                            <div class="relative overflow-hidden rounded-2xl border border-slate-300 bg-black aspect-[4/3]">
+                                <video x-ref="videoEl" autoplay playsinline muted class="h-full w-full object-cover" style="transform: scaleX(-1);"></video>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" @click="captureSelfie()" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00812E] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#005331]">
+                                    <i data-lucide="camera" class="h-4 w-4"></i> Ambil Foto Sekarang
+                                </button>
+                                <button type="button" @click="stopCamera()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                    Tutup
+                                </button>
                             </div>
                         </div>
 
-                        <template x-if="pegawaiQrToken && selectedPegawaiInfo">
-                            <div class="rounded-2xl border border-emerald-300 bg-emerald-50/80 p-3.5 text-center">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Pegawai Terdeteksi</div>
-                                <div class="mt-0.5 text-base font-bold text-slate-900" x-text="selectedPegawaiInfo.nama"></div>
-                                <div class="text-xs font-medium text-[#005331]" x-text="selectedPegawaiInfo.jabatan"></div>
+                        <!-- Hasil Preview Foto Selfie -->
+                        <template x-if="selfieDataUrl">
+                            <div class="space-y-2.5 text-center">
+                                <div class="mx-auto max-w-[240px] overflow-hidden rounded-2xl border-2 border-emerald-400 bg-black shadow-sm">
+                                    <img :src="selfieDataUrl" alt="Foto Selfie Presensi" class="w-full h-auto object-cover">
+                                </div>
+                                <button type="button" @click="retakeSelfie()" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                    <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i> Foto Ulang
+                                </button>
                             </div>
                         </template>
 
-                        @if (!$requireAuth)
-                            <div x-show="!pegawaiQrToken" class="text-xs">
-                                <label class="block font-semibold text-slate-700">Nama Staf / Pegawai *</label>
-                                <select x-model="pegawaiId" @change="savePegawai()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#00812E] focus:outline-none">
-                                    <option value="">-- Pilih Nama Anda --</option>
-                                    @foreach ($pegawais as $peg)
-                                        <option value="{{ $peg->id }}">{{ $peg->nama }} ({{ $peg->jabatan }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-                    </div>
-
-                    <!-- METODE 2: ABSEN GPS LANGSUNG -->
-                    <div x-show="method === 'gps_langsung'" style="display:none;" class="space-y-3 text-xs">
-                        <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-3 text-[11px] text-sky-900">
-                            <strong>Absen GPS Langsung:</strong> Gunakan metode ini jika kamera bermasalah. Sistem memvalidasi posisi GPS Anda harus berada di dalam radius {{ $setting->radius_meter }} m dari kantor.
+                        <!-- Tombol Buka Kamera Depan / Fallback Upload -->
+                        <div x-show="!cameraOpen && !selfieDataUrl" class="flex flex-col gap-2">
+                            <button type="button" @click="startFrontCamera()" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold text-white hover:bg-slate-800 transition">
+                                <i data-lucide="camera" class="h-4 w-4"></i> Buka Kamera Depan (Selfie)
+                            </button>
+                            <label class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                                <i data-lucide="image" class="h-3.5 w-3.5"></i> Atau Ambil via Kamera Bawaan HP
+                                <input type="file" accept="image/*" capture="user" @change="handleFallbackFile($event)" class="hidden">
+                            </label>
                         </div>
-                        @if (!$requireAuth)
-                            <div>
-                                <label class="block font-semibold text-slate-700">Nama Staf / Pegawai *</label>
-                                <select x-model="pegawaiId" @change="savePegawai()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#00812E] focus:outline-none">
-                                    <option value="">-- Pilih Nama Anda --</option>
-                                    @foreach ($pegawais as $peg)
-                                        <option value="{{ $peg->id }}">{{ $peg->nama }} ({{ $peg->jabatan }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
+
+                        <div x-show="cameraError" x-text="cameraError" class="text-[11px] font-semibold text-rose-700"></div>
+                        <canvas x-ref="canvasEl" class="hidden"></canvas>
                     </div>
 
                     <!-- Error Feedback -->
@@ -253,7 +252,7 @@
                         :disabled="!canSubmit || submitting"
                         class="w-full flex flex-col items-center justify-center rounded-2xl px-4 py-3.5 text-white font-bold text-sm shadow-sm transition disabled:opacity-45 disabled:cursor-not-allowed {{ $activeWindow === 'masuk' ? 'bg-[#00812E] hover:bg-[#005331]' : 'bg-blue-700 hover:bg-blue-800' }}">
                         <span x-text="submitting ? 'MEMPROSES PRESENSI...' : 'KIRIM PRESENSI {{ strtoupper($activeWindow) }}'"></span>
-                        <span class="mt-0.5 text-[10px] font-normal opacity-90" x-text="method === 'gps_langsung' ? 'Via Verifikasi GPS Kantor' : 'Via QR Code & GPS Kantor'"></span>
+                        <span class="mt-0.5 text-[10px] font-normal opacity-90" x-text="!selfieDataUrl ? 'Ambil foto selfie kamera depan terlebih dahulu' : (!inRadius ? 'Pastikan berada di dalam radius kantor' : 'Siap dikirim')"></span>
                     </button>
                 </div>
             @endif
@@ -285,17 +284,15 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 function presensiMobile(cfg) {
     return {
-        method: cfg.method,
         pegawaiId: cfg.requireAuth ? cfg.matchedPegawaiId : (cfg.matchedPegawaiId || localStorage.getItem('sopo_presensi_pegawai_id') || ''),
         qrToken: cfg.initialToken || '',
-        pegawaiQrToken: cfg.initialPegawaiToken || '',
-        pendingAutoSubmit: Boolean(cfg.initialPegawaiToken && cfg.matchedPegawaiId && cfg.activeWindow),
-        scannerOpen: false,
-        html5Qr: null,
+        cameraOpen: false,
+        cameraError: '',
+        stream: null,
+        selfieDataUrl: '',
         lat: null,
         lng: null,
         accuracy: null,
@@ -312,28 +309,15 @@ function presensiMobile(cfg) {
             this.refreshGps();
         },
         updateClock() {
-            const now = new Date();
-            this.clockText = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false });
-        },
-        async switchMethod(nextMethod) {
-            this.method = nextMethod;
-            this.feedback = null;
-            if (nextMethod !== 'qr' && this.scannerOpen && this.html5Qr) {
-                await this.html5Qr.stop().catch(() => {});
-                this.scannerOpen = false;
-            }
-        },
-        get selectedPegawaiInfo() {
-            return cfg.pegawaiIdMap[String(this.pegawaiId)] || null;
+            this.clockText = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false });
         },
         get inRadius() {
             return this.distance !== null && this.distance <= cfg.maxRadius;
         },
         get canSubmit() {
             const hasLocation = this.lat !== null && this.lng !== null && this.inRadius;
-            if (!cfg.activeWindow || !this.pegawaiId || !hasLocation) return false;
-            if (this.method === 'gps_langsung') return cfg.allowGps;
-            return cfg.allowQr && Boolean(this.qrToken || this.pegawaiQrToken);
+            const hasMethod = Boolean(this.qrToken) || cfg.allowGps;
+            return Boolean(cfg.activeWindow && this.pegawaiId && hasLocation && hasMethod && this.selfieDataUrl);
         },
         savePegawai() {
             localStorage.setItem('sopo_presensi_pegawai_id', this.pegawaiId);
@@ -345,12 +329,6 @@ function presensiMobile(cfg) {
             const dLon = toRad(lon2 - lon1);
             const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
             return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-        },
-        tryAutoSubmit() {
-            if (this.pendingAutoSubmit && this.canSubmit && !this.submitting) {
-                this.pendingAutoSubmit = false;
-                this.submitPresensi(cfg.activeWindow);
-            }
         },
         refreshGps() {
             this.gpsError = '';
@@ -369,7 +347,6 @@ function presensiMobile(cfg) {
                     this.gpsStatusText = this.inRadius
                         ? 'Lokasi di dalam lingkungan kantor'
                         : 'Lokasi di luar radius kantor';
-                    this.tryAutoSubmit();
                 },
                 (err) => {
                     this.gpsStatusText = 'Gagal Mengakses Lokasi GPS';
@@ -380,55 +357,76 @@ function presensiMobile(cfg) {
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         },
-        async toggleScanner() {
-            if (this.scannerOpen) {
-                if (this.html5Qr) { await this.html5Qr.stop().catch(() => {}); }
-                this.scannerOpen = false;
+        async startFrontCamera() {
+            this.cameraError = '';
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                this.cameraError = 'Browser tidak mendukung kamera langsung. Gunakan tombol Kamera Bawaan HP di bawah.';
                 return;
             }
-            this.scannerOpen = true;
-            this.$nextTick(() => {
-                this.html5Qr = new Html5Qrcode('qr-reader');
-                this.html5Qr.start(
-                    { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
-                    (decodedText) => {
-                        let matchedPersonal = false;
-                        try {
-                            const url = new URL(decodedText);
-                            const tok = url.searchParams.get('token');
-                            const pegTok = url.searchParams.get('pegawai_token');
-                            if (pegTok && cfg.pegawaiMap[pegTok]) {
-                                this.pegawaiQrToken = pegTok;
-                                this.pegawaiId = cfg.pegawaiMap[pegTok].id;
-                                this.savePegawai();
-                                matchedPersonal = true;
-                            } else if (tok) {
-                                this.qrToken = tok;
-                            }
-                        } catch (_) {
-                            const raw = decodedText.trim();
-                            if (cfg.pegawaiMap[raw]) {
-                                this.pegawaiQrToken = raw;
-                                this.pegawaiId = cfg.pegawaiMap[raw].id;
-                                this.savePegawai();
-                                matchedPersonal = true;
-                            } else {
-                                this.qrToken = raw;
-                            }
-                        }
-                        this.html5Qr.stop().catch(() => {});
-                        this.scannerOpen = false;
-                        if (matchedPersonal && this.canSubmit && !this.submitting) {
-                            this.submitPresensi(cfg.activeWindow);
-                        }
-                    },
-                    () => {}
-                ).catch((e) => {
-                    this.scannerOpen = false;
-                    this.feedback = { ok: false, message: 'Kamera gagal dibuka: ' + e };
+            try {
+                this.stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
                 });
-            });
+                this.cameraOpen = true;
+                this.$nextTick(() => {
+                    if (this.$refs.videoEl) {
+                        this.$refs.videoEl.srcObject = this.stream;
+                    }
+                    if (window.lucide) lucide.createIcons();
+                });
+            } catch (e) {
+                this.cameraError = 'Izin kamera depan ditolak atau tidak tersedia. Gunakan tombol Kamera Bawaan HP di bawah.';
+            }
+        },
+        stopCamera() {
+            if (this.stream) {
+                this.stream.getTracks().forEach(t => t.stop());
+                this.stream = null;
+            }
+            this.cameraOpen = false;
+        },
+        captureSelfie() {
+            const video = this.$refs.videoEl;
+            const canvas = this.$refs.canvasEl;
+            if (!video || !canvas) return;
+            const w = video.videoWidth || 640;
+            const h = video.videoHeight || 480;
+            const maxW = 640;
+            const scale = w > maxW ? (maxW / w) : 1;
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            this.selfieDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            this.stopCamera();
+            this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+        },
+        retakeSelfie() {
+            this.selfieDataUrl = '';
+            this.startFrontCamera();
+        },
+        handleFallbackFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = this.$refs.canvasEl;
+                    const maxW = 640;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    this.selfieDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         },
         async submitPresensi(jenis) {
             if (!this.canSubmit || this.submitting) return;
@@ -445,12 +443,12 @@ function presensiMobile(cfg) {
                     body: JSON.stringify({
                         referensi_pegawai_id: this.pegawaiId,
                         jenis: jenis,
-                        metode: this.method,
+                        metode: this.qrToken ? 'qr' : 'gps_langsung',
                         latitude: this.lat,
                         longitude: this.lng,
                         akurasi_meter: this.accuracy,
                         qr_token: this.qrToken,
-                        pegawai_qr_token: this.pegawaiQrToken
+                        foto_selfie: this.selfieDataUrl
                     })
                 });
                 const json = await res.json();
@@ -464,8 +462,10 @@ function presensiMobile(cfg) {
         },
         resetAfterSuccess() {
             this.feedback = null;
-            this.pegawaiQrToken = '';
-            this.pegawaiId = '';
+            this.selfieDataUrl = '';
+            if (!cfg.requireAuth) {
+                this.pegawaiId = '';
+            }
         }
     };
 }

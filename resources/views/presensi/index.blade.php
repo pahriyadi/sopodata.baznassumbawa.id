@@ -4,7 +4,7 @@
 @section('header', 'Presensi Staf BAZNAS Kab. Sumbawa')
 
 @section('content')
-<div x-data="{ tab: 'rekap', manualOpen: false }" @close-manual-presensi.window="manualOpen = false" class="space-y-6">
+<div x-data="{ tab: 'rekap', manualOpen: false, photoUrl: '' }" @close-manual-presensi.window="manualOpen = false" @open-selfie-preview.window="photoUrl = $event.detail" class="space-y-6">
     <!-- KPI Cards -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
@@ -104,6 +104,8 @@
                         <label class="block font-semibold text-slate-700">Metode</label>
                         <select id="filterMetode" class="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs">
                             <option value="">Semua Metode</option>
+                            <option value="qr_kantor_selfie">QR Kantor + Selfie</option>
+                            <option value="gps_selfie">GPS + Selfie</option>
                             <option value="qr_idcard">QR ID Card</option>
                             <option value="qr_kantor">QR Kantor</option>
                             <option value="gps_langsung">GPS Langsung</option>
@@ -346,6 +348,21 @@
             </form>
         </div>
     </div>
+
+    <!-- Modal Preview Foto Selfie Presensi -->
+    <div x-show="photoUrl" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4" @click.self="photoUrl = ''">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-xs font-bold text-slate-900">Foto Selfie Kehadiran</h3>
+                <button type="button" @click="photoUrl = ''" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+            <div class="overflow-hidden rounded-xl bg-black">
+                <img :src="photoUrl" alt="Foto Selfie Presensi" class="w-full h-auto object-contain max-h-[70vh]">
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -393,7 +410,12 @@ $(function () {
             },
             {
                 data: 'nama_pegawai',
-                render: (d, t, r) => `<div class="font-semibold text-slate-900">${r.nama_pegawai}</div><div class="text-[11px] text-slate-500">${r.jabatan}</div>`
+                render: (d, t, r) => {
+                    const thumb = r.foto_url
+                        ? `<button type="button" onclick="window.dispatchEvent(new CustomEvent('open-selfie-preview', { detail: '${r.foto_url}' }))" class="shrink-0 overflow-hidden rounded-lg border border-emerald-200 hover:ring-2 hover:ring-emerald-400" title="Lihat Foto Selfie"><img src="${r.foto_url}" alt="Selfie" class="h-9 w-9 object-cover"></button>`
+                        : '';
+                    return `<div class="flex items-center gap-2.5">${thumb}<div><div class="font-semibold text-slate-900">${r.nama_pegawai}</div><div class="text-[11px] text-slate-500">${r.jabatan}</div></div></div>`;
+                }
             },
             {
                 data: 'jenis',
