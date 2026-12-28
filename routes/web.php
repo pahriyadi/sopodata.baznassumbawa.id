@@ -30,6 +30,8 @@ Route::get('/', [PublicTrackingController::class, 'index'])->name('public.tracki
 Route::get('/cek-progres', [PublicTrackingController::class, 'index'])->name('public.tracking.cek');
 Route::get('/presensi/scan', [PresensiController::class, 'scan'])->name('presensi.scan');
 Route::post('/presensi/scan', [PresensiController::class, 'storeScan'])->name('presensi.scan.store');
+Route::get('/presensi/kiosk', [PresensiController::class, 'kiosk'])->name('presensi.kiosk');
+Route::post('/presensi/kiosk', [PresensiController::class, 'storeKiosk'])->name('presensi.kiosk.store');
 
 // Autentikasi
 Route::middleware('guest')->group(function () {
@@ -209,6 +211,7 @@ Route::middleware(['auth', \App\Http\Middleware\CheckMenuAccess::class])->group(
     Route::post('/d/p7r/pegawai/{pegawai}/regenerate-token', [PresensiController::class, 'regeneratePegawaiToken'])->name('presensi.pegawai.regenerate-token');
     Route::put('/d/p7r/settings', [PresensiController::class, 'updateSettings'])->name('presensi.settings.update');
     Route::post('/d/p7r/regenerate-token', [PresensiController::class, 'regenerateToken'])->name('presensi.regenerate-token');
+    Route::post('/d/p7r/manual', [PresensiController::class, 'storeManual'])->name('presensi.manual.store');
     Route::get('/d/p7r/pdf', [PresensiController::class, 'pdfRekap'])->name('presensi.pdf');
     Route::delete('/d/p7r/{presensi}', [PresensiController::class, 'destroy'])->name('presensi.destroy');
 

@@ -16,6 +16,7 @@ class Presensi extends Model
         'jenis',
         'waktu_presensi',
         'status_kehadiran',
+        'metode',
         'latitude',
         'longitude',
         'jarak_meter',
