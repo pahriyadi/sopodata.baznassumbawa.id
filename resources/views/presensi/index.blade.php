@@ -295,7 +295,8 @@
     </div>
 
     <!-- Modal Catat Presensi Manual / Izin / Sakit / Dinas Luar -->
-    <div x-show="manualOpen" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <template x-teleport="body">
+        <div x-show="manualOpen" style="display:none;" class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
         <div @click.away="manualOpen = false" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
@@ -357,10 +358,12 @@
                 </div>
             </form>
         </div>
-    </div>
+        </div>
+    </template>
 
     <!-- Modal Preview Foto Selfie Presensi -->
-    <div x-show="photoUrl" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4" @click.self="photoUrl = ''">
+    <template x-teleport="body">
+        <div x-show="photoUrl" style="display:none;" class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/75 backdrop-blur-[1px] p-4" @click.self="photoUrl = ''">
         <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-2xl space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <h3 class="text-xs font-bold text-slate-900">Foto Selfie Kehadiran</h3>
@@ -372,7 +375,8 @@
                 <img :src="photoUrl" alt="Foto Selfie Presensi" class="w-full h-auto object-contain max-h-[70vh]">
             </div>
         </div>
-    </div>
+        </div>
+    </template>
 </div>
 @endsection
 

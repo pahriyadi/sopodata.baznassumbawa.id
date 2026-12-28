@@ -265,8 +265,9 @@
     </div>
 
     <!-- Modal Edit Referensi Dokumen -->
-    <div x-show="editDokOpen" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="editDokOpen = false" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+    <template x-teleport="body">
+        <div x-show="editDokOpen" style="display:none;" class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+            <div @click.away="editDokOpen = false" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-900">Edit Referensi Dokumen Syarat</h3>
                 <button type="button" @click="editDokOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -294,11 +295,13 @@
                 </div>
             </form>
         </div>
-    </div>
+        </div>
+    </template>
 
     <!-- Modal Edit Jenis Permohonan & Pemetaan Syarat Dokumen -->
-    <div x-show="editJenisOpen" style="display:none;" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-        <div @click.away="editJenisOpen = false" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+    <template x-teleport="body">
+        <div x-show="editJenisOpen" style="display:none;" class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+            <div @click.away="editJenisOpen = false" class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Edit Jenis Permohonan &amp; Pemetaan Syarat Dokumen</h3>
@@ -363,6 +366,7 @@
                 </div>
             </form>
         </div>
-    </div>
+        </div>
+    </template>
 </div>
 @endsection
