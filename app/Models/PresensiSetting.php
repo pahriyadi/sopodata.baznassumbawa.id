@@ -21,6 +21,7 @@ class PresensiSetting extends Model
         'allow_qr_scan',
         'allow_gps_self',
         'allow_kiosk_mode',
+        'require_auth',
     ];
 
     protected function casts(): array
@@ -32,6 +33,7 @@ class PresensiSetting extends Model
             'allow_qr_scan' => 'boolean',
             'allow_gps_self' => 'boolean',
             'allow_kiosk_mode' => 'boolean',
+            'require_auth' => 'boolean',
         ];
     }
 

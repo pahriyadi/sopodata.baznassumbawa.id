@@ -21,18 +21,28 @@ class PresensiController extends Controller
     public function scan(Request $request): View
     {
         $setting = PresensiSetting::firstOrFail();
-        $pegawais = ReferensiPegawai::where('is_active', true)->orderBy('nama')->get(['id', 'nama', 'jabatan', 'qr_token']);
+        $requireAuth = (bool) ($setting->require_auth ?? true);
+        $needsLogin = $requireAuth && ! auth()->check();
+
+        if ($needsLogin) {
+            session(['url.intended' => $request->fullUrl()]);
+        }
+
+        $pegawais = $requireAuth
+            ? collect()
+            : ReferensiPegawai::where('is_active', true)->orderBy('nama')->get(['id', 'nama', 'jabatan', 'qr_token']);
+
         $tokenParam = trim((string) $request->query('token', ''));
         $tokenValid = $tokenParam !== '' && hash_equals($setting->qr_secret_token, $tokenParam);
 
         $pegawaiToken = trim((string) $request->query('pegawai_token', ''));
-        $matchedPegawai = $pegawaiToken !== ''
-            ? $pegawais->first(fn ($p) => $p->qr_token && hash_equals($p->qr_token, $pegawaiToken))
-            : null;
+        $matchedPegawai = null;
 
-        if (! $matchedPegawai && auth()->check()) {
-            $authName = Str::lower(trim((string) auth()->user()->name));
-            $matchedPegawai = $pegawais->first(fn ($p) => Str::lower(trim($p->nama)) === $authName);
+        if (auth()->check()) {
+            $matchedPegawai = ReferensiPegawai::resolveForUser(auth()->user());
+            $pegawais = collect([$matchedPegawai]);
+        } elseif ($pegawaiToken !== '') {
+            $matchedPegawai = $pegawais->first(fn ($p) => $p->qr_token && hash_equals($p->qr_token, $pegawaiToken));
         }
 
         $nowWita = now('Asia/Makassar');
@@ -45,6 +55,8 @@ class PresensiController extends Controller
 
         return view('presensi.scan', compact(
             'setting',
+            'requireAuth',
+            'needsLogin',
             'pegawais',
             'tokenParam',
             'tokenValid',
@@ -70,8 +82,16 @@ class PresensiController extends Controller
             ], 422);
         }
 
+        $requireAuth = (bool) ($setting->require_auth ?? true);
+        if ($requireAuth && ! auth()->check()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Silakan masuk menggunakan akun SopoData / Google pribadi Anda terlebih dahulu.',
+            ], 401);
+        }
+
         $validated = $request->validate([
-            'referensi_pegawai_id' => ['required', 'exists:referensi_pegawais,id'],
+            'referensi_pegawai_id' => [$requireAuth ? 'nullable' : 'required', 'exists:referensi_pegawais,id'],
             'jenis' => ['required', 'in:masuk,pulang'],
             'metode' => ['nullable', 'in:qr,gps_langsung'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
@@ -90,7 +110,9 @@ class PresensiController extends Controller
         }
 
         $requestedMethod = $validated['metode'] ?? 'qr';
-        $pegawai = ReferensiPegawai::findOrFail($validated['referensi_pegawai_id']);
+        $pegawai = $requireAuth
+            ? ReferensiPegawai::resolveForUser(auth()->user())
+            : ReferensiPegawai::findOrFail($validated['referensi_pegawai_id']);
 
         $usedToken = null;
         $recordedMethod = 'gps_langsung';
@@ -472,6 +494,7 @@ class PresensiController extends Controller
             'allow_qr_scan' => $request->boolean('allow_qr_scan'),
             'allow_gps_self' => $request->boolean('allow_gps_self'),
             'allow_kiosk_mode' => $request->boolean('allow_kiosk_mode'),
+            'require_auth' => $request->boolean('require_auth'),
         ]);
 
         return back()->with('success', 'Pengaturan metode, lokasi GPS, dan jam presensi kantor berhasil diperbarui.');

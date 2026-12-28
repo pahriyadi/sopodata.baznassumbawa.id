@@ -217,10 +217,14 @@
                     </div>
                 </div>
                 <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
-                    <div class="font-bold text-slate-800">Metode Presensi yang Diaktifkan:</div>
+                    <div class="font-bold text-slate-800">Keamanan &amp; Metode Presensi yang Diaktifkan:</div>
+                    <label class="flex items-center gap-2 cursor-pointer text-[#005331]">
+                        <input type="checkbox" name="require_auth" value="1" @checked($setting->require_auth ?? true) class="rounded border-slate-300 text-[#00812E]">
+                        <span><strong>Wajib Login Akun Pribadi (Anti Titip Absen)</strong> — Nama otomatis terbaca saat scan QR Kantor, tanpa dropdown nama lain</span>
+                    </label>
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="allow_qr_scan" value="1" @checked($setting->allow_qr_scan ?? true) class="rounded border-slate-300 text-[#00812E]">
-                        <span><strong>Scan QR Code</strong> (QR ID Card Staf / QR Kantor + GPS)</span>
+                        <span><strong>Scan QR Code</strong> (QR Resmi Kantor + GPS)</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="allow_gps_self" value="1" @checked($setting->allow_gps_self ?? true) class="rounded border-slate-300 text-[#00812E]">
