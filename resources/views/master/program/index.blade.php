@@ -92,9 +92,10 @@
                         <div class="flex items-center gap-1.5 shrink-0">
                             <code class="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200">{{ $d->kode_dokumen }}</code>
                             @php($dokPayload = ['kode_dokumen' => $d->kode_dokumen, 'nama_dokumen' => $d->nama_dokumen, 'keterangan' => $d->keterangan])
-                            @php($dokUpdateUrl = route('master.dokumen.update', $d))
                             <button type="button"
-                                @click="openEditDok({{ \Illuminate\Support\Js::from($dokPayload) }}, {{ \Illuminate\Support\Js::from($dokUpdateUrl) }})"
+                                data-payload="{{ json_encode($dokPayload) }}"
+                                data-url="{{ route('master.dokumen.update', $d) }}"
+                                @click="openEditDok(JSON.parse($el.dataset.payload), $el.dataset.url)"
                                 title="Edit Dokumen"
                                 class="inline-flex items-center rounded-lg border border-slate-300 bg-white p-1 text-slate-700 hover:bg-slate-100">
                                 <i data-lucide="pencil" class="h-3 w-3"></i>
@@ -233,9 +234,10 @@
                                     'butuh_rumah_singgah' => (bool) $jp->butuh_rumah_singgah,
                                     'dokumen_ids' => $jp->referensiDokumens->pluck('id')->values()->all(),
                                 ])
-                                @php($jpUpdateUrl = route('master.jenis.update', $jp))
                                 <button type="button"
-                                    @click="openEditJenis({{ \Illuminate\Support\Js::from($jpPayload) }}, {{ \Illuminate\Support\Js::from($jpUpdateUrl) }})"
+                                    data-payload="{{ json_encode($jpPayload) }}"
+                                    data-url="{{ route('master.jenis.update', $jp) }}"
+                                    @click="openEditJenis(JSON.parse($el.dataset.payload), $el.dataset.url)"
                                     title="Edit Jenis & Syarat Dokumen"
                                     class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px] font-semibold text-[#005331] hover:bg-emerald-100">
                                     <i data-lucide="pencil" class="h-3.5 w-3.5"></i> Edit
