@@ -221,9 +221,11 @@ Route::middleware(['auth', \App\Http\Middleware\CheckMenuAccess::class])->group(
         Route::post('/program', [ProgramController::class, 'storeProgram'])->name('program.store');
         Route::delete('/program/{program}', [ProgramController::class, 'destroyProgram'])->name('program.destroy');
         Route::post('/jenis-permohonan', [ProgramController::class, 'storeJenis'])->name('jenis.store');
+        Route::put('/jenis-permohonan/{jenis}', [ProgramController::class, 'updateJenis'])->name('jenis.update');
         Route::patch('/jenis-permohonan/{jenis}/toggle', [ProgramController::class, 'toggleJenis'])->name('jenis.toggle');
         Route::delete('/jenis-permohonan/{jenis}', [ProgramController::class, 'destroyJenis'])->name('jenis.destroy');
         Route::post('/referensi-dokumen', [ProgramController::class, 'storeDokumen'])->name('dokumen.store');
+        Route::put('/referensi-dokumen/{dokumen}', [ProgramController::class, 'updateDokumen'])->name('dokumen.update');
         Route::delete('/referensi-dokumen/{dokumen}', [ProgramController::class, 'destroyDokumen'])->name('dokumen.destroy');
 
         Route::get('/status-berkas', [StatusBerkasController::class, 'index'])->name('status.index');

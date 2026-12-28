@@ -66,6 +66,35 @@ class ProgramController extends Controller
         return back()->with('success', 'Jenis permohonan berhasil ditambahkan.');
     }
 
+    public function updateJenis(Request $request, JenisPermohonan $jenis): RedirectResponse
+    {
+        $validated = $request->validate([
+            'program_bantuan_id' => ['required', 'exists:program_bantuans,id'],
+            'kode_jenis' => ['required', 'string', 'max:30', 'unique:jenis_permohonans,kode_jenis,'.$jenis->id],
+            'nama_jenis' => ['required', 'string', 'max:150'],
+            'judul_disposisi' => ['nullable', 'string', 'max:255'],
+            'dokumen_ids' => ['nullable', 'array'],
+            'dokumen_ids.*' => ['exists:referensi_dokumens,id'],
+        ]);
+
+        $jenis->update([
+            'program_bantuan_id' => $validated['program_bantuan_id'],
+            'kode_jenis' => $validated['kode_jenis'],
+            'nama_jenis' => $validated['nama_jenis'],
+            'judul_disposisi' => $validated['judul_disposisi'] ?? null,
+            'butuh_rekomendasi_eksternal' => $request->boolean('butuh_rekomendasi_eksternal'),
+            'butuh_rumah_singgah' => $request->boolean('butuh_rumah_singgah'),
+        ]);
+
+        $sync = [];
+        foreach ($validated['dokumen_ids'] ?? [] as $dokId) {
+            $sync[$dokId] = ['is_wajib' => true];
+        }
+        $jenis->referensiDokumens()->sync($sync);
+
+        return back()->with('success', "Jenis permohonan & pemetaan dokumen '{$jenis->nama_jenis}' berhasil diperbarui.");
+    }
+
     public function storeDokumen(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -84,6 +113,23 @@ class ProgramController extends Controller
         ]);
 
         return back()->with('success', 'Referensi dokumen syarat berhasil ditambahkan.');
+    }
+
+    public function updateDokumen(Request $request, ReferensiDokumen $dokumen): RedirectResponse
+    {
+        $validated = $request->validate([
+            'kode_dokumen' => ['required', 'string', 'max:30', 'unique:referensi_dokumens,kode_dokumen,'.$dokumen->id],
+            'nama_dokumen' => ['required', 'string', 'max:150'],
+            'keterangan' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $dokumen->update([
+            'kode_dokumen' => strtoupper($validated['kode_dokumen']),
+            'nama_dokumen' => $validated['nama_dokumen'],
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
+
+        return back()->with('success', "Referensi dokumen '{$dokumen->nama_dokumen}' berhasil diperbarui.");
     }
 
     public function destroyProgram(ProgramBantuan $program): RedirectResponse
