@@ -93,6 +93,16 @@
                         </select>
                     </div>
                     <div>
+                        <label class="block font-semibold text-slate-700">Kategori Jabatan</label>
+                        <select id="filterKategori" class="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs">
+                            <option value="">Semua Kategori</option>
+                            <option value="pimpinan">Pimpinan BAZNAS</option>
+                            <option value="sekjend">Sekjend / Kapel</option>
+                            <option value="kabid">Kepala Bidang (Kabid)</option>
+                            <option value="staf">Staf &amp; Pelaksana</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="block font-semibold text-slate-700">Jenis</label>
                         <select id="filterJenis" class="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs">
                             <option value="">Semua</option>
@@ -398,6 +408,7 @@ $(function () {
                 d.tanggal_awal = $('#filterAwal').val();
                 d.tanggal_akhir = $('#filterAkhir').val();
                 d.referensi_pegawai_id = $('#filterPegawai').val();
+                d.kategori_jabatan = $('#filterKategori').val();
                 d.jenis = $('#filterJenis').val();
                 d.metode = $('#filterMetode').val();
             }
@@ -445,7 +456,7 @@ $(function () {
     });
 
     window.sopoRegisterTable(table);
-    $('#filterAwal, #filterAkhir, #filterPegawai, #filterJenis, #filterMetode').on('change', () => table.ajax.reload());
+    $('#filterAwal, #filterAkhir, #filterPegawai, #filterKategori, #filterJenis, #filterMetode').on('change', () => table.ajax.reload());
 
     $('#manualPresensiForm').on('submit', async function (e) {
         e.preventDefault();
@@ -479,11 +490,16 @@ $(function () {
         const params = new URLSearchParams({
             tanggal_awal: $('#filterAwal').val(),
             tanggal_akhir: $('#filterAkhir').val(),
-            referensi_pegawai_id: $('#filterPegawai').val()
+            referensi_pegawai_id: $('#filterPegawai').val(),
+            kategori_jabatan: $('#filterKategori').val(),
+            jenis: $('#filterJenis').val(),
+            metode: $('#filterMetode').val()
         });
+        const pegLabel = $('#filterPegawai option:selected').text();
+        const katLabel = $('#filterKategori').val() ? ' • ' + $('#filterKategori option:selected').text() : '';
         window.sopoOpenDrawer({
-            title: 'Rekapitulasi Presensi Staf BAZNAS',
-            subtitle: $('#filterAwal').val() + ' s/d ' + $('#filterAkhir').val(),
+            title: 'Rekapitulasi Presensi' + ($('#filterPegawai').val() ? ' — ' + pegLabel : ' BAZNAS Sumbawa'),
+            subtitle: $('#filterAwal').val() + ' s/d ' + $('#filterAkhir').val() + katLabel,
             badge: 'PDF REKAP',
             width: 'max-w-4xl',
             tabs: [{ key: 'pdf', label: 'Preview PDF', url: @json(route('presensi.pdf')) + '?' + params.toString() }]

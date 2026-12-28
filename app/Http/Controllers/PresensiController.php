@@ -437,12 +437,22 @@ class PresensiController extends Controller
         $pegawaiId = $request->query('referensi_pegawai_id');
         $jenis = $request->query('jenis');
         $metode = $request->query('metode');
+        $kategori = $request->query('kategori_jabatan');
 
         $query = Presensi::query()
             ->when($awal && $akhir, fn ($q) => $q->whereBetween('tanggal', [$awal, $akhir]))
             ->when($pegawaiId, fn ($q) => $q->where('referensi_pegawai_id', $pegawaiId))
             ->when(in_array($jenis, ['masuk', 'pulang'], true), fn ($q) => $q->where('jenis', $jenis))
             ->when($metode, fn ($q) => $q->where('metode', $metode));
+
+        if ($kategori && in_array($kategori, ['pimpinan', 'sekjend', 'kabid', 'staf'], true)) {
+            $matchingIds = Presensi::query()
+                ->when($awal && $akhir, fn ($q) => $q->whereBetween('tanggal', [$awal, $akhir]))
+                ->get(['id', 'jabatan'])
+                ->filter(fn ($p) => self::resolveJabatanCategory((string) $p->jabatan) === $kategori)
+                ->pluck('id');
+            $query->whereIn('id', $matchingIds);
+        }
 
         return DataTableHelper::make(
             $request,
@@ -551,19 +561,51 @@ class PresensiController extends Controller
         $awal = Carbon::parse((string) $request->query('tanggal_awal', now()->startOfMonth()->format('Y-m-d')))->toDateString();
         $akhir = Carbon::parse((string) $request->query('tanggal_akhir', now()->format('Y-m-d')))->toDateString();
         $pegawaiId = $request->query('referensi_pegawai_id');
+        $kategori = $request->query('kategori_jabatan');
+        $jenis = $request->query('jenis');
+        $metode = $request->query('metode');
 
         $records = Presensi::query()
             ->whereBetween('tanggal', [$awal, $akhir])
             ->when($pegawaiId, fn ($q) => $q->where('referensi_pegawai_id', $pegawaiId))
+            ->when(in_array($jenis, ['masuk', 'pulang'], true), fn ($q) => $q->where('jenis', $jenis))
+            ->when($metode, fn ($q) => $q->where('metode', $metode))
             ->orderBy('tanggal')
             ->orderBy('waktu_presensi')
             ->get();
 
+        if ($kategori && in_array($kategori, ['pimpinan', 'sekjend', 'kabid', 'staf'], true)) {
+            $records = $records->filter(fn ($r) => self::resolveJabatanCategory((string) $r->jabatan) === $kategori)->values();
+        }
+
+        $selectedPegawai = $pegawaiId ? ReferensiPegawai::find($pegawaiId) : null;
+
+        $categoryMeta = [
+            'pimpinan' => 'Pimpinan BAZNAS',
+            'sekjend' => 'Sekretaris Jenderal / Kepala Pelaksana',
+            'kabid' => 'Kepala Bidang (Kabid)',
+            'staf' => 'Staf & Pelaksana',
+        ];
+
+        $groupedRecords = collect($categoryMeta)->mapWithKeys(function ($label, $key) use ($records) {
+            $items = $records->filter(fn ($r) => self::resolveJabatanCategory((string) $r->jabatan) === $key)->values();
+            return [$key => ['label' => $label, 'items' => $items]];
+        })->filter(fn ($group) => $group['items']->isNotEmpty());
+
         $pengaturan = PengaturanDokumen::first();
         $setting = PresensiSetting::first();
 
-        $pdf = Pdf::loadView('pdf.laporan-presensi', compact('records', 'awal', 'akhir', 'pengaturan', 'setting'))
-            ->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView('pdf.laporan-presensi', compact(
+            'records',
+            'groupedRecords',
+            'selectedPegawai',
+            'kategori',
+            'categoryMeta',
+            'awal',
+            'akhir',
+            'pengaturan',
+            'setting'
+        ))->setPaper('a4', 'portrait');
 
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',
@@ -587,6 +629,25 @@ class PresensiController extends Controller
         Storage::disk('public')->put($path, $binary);
 
         return $path;
+    }
+
+    private static function resolveJabatanCategory(string $jabatan): string
+    {
+        $j = Str::lower(trim($jabatan));
+        if ($j === '') {
+            return 'staf';
+        }
+        if (str_contains($j, 'ketua') || str_contains($j, 'waka') || str_contains($j, 'pimpinan')) {
+            return 'pimpinan';
+        }
+        if (str_contains($j, 'sekjend') || str_contains($j, 'sekretaris') || str_contains($j, 'kepala pelaksana') || str_contains($j, 'kapel')) {
+            return 'sekjend';
+        }
+        if (str_contains($j, 'kabid') || str_contains($j, 'kepala bidang')) {
+            return 'kabid';
+        }
+
+        return 'staf';
     }
 
     private static function metodeLabel(string $metode): string
