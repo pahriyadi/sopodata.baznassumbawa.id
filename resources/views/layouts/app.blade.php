@@ -58,11 +58,13 @@
     <style>
         :root {
             --baznas-green: #00812E;
-            --baznas-emerald: #0B873B;
+            --baznas-emerald: #106A43;
             --baznas-dark: {{ $headerColor }};
-            --baznas-mint: #EAF7EF;
-            --baznas-canvas: #F3F7F5;
-            --baznas-border: #E3EBE7;
+            --baznas-mint: #EAF4EE;
+            --baznas-canvas: #F0F2F1;
+            --baznas-surface: #FFFFFF;
+            --baznas-sidebar: #F8F9F8;
+            --baznas-border: #E7EBE8;
             --baznas-gold: #EAB308;
             --p14-pulse-dur: 1000ms;
             --p14-reveal-dur: 400ms;
@@ -72,17 +74,60 @@
         body {
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             background-color: var(--baznas-canvas) !important;
-            color: #1E293B;
+            color: #18221D;
         }
-        /* Global Card Elevation & Crisp White Surfaces (inspired by BAZNAS NTB) */
+        /* Donezo × BAZNAS Sumbawa Flat-Crisp Card System */
         main .bg-white.rounded-2xl,
         main .bg-white.rounded-xl {
             border-color: var(--baznas-border) !important;
-            box-shadow: 0 4px 18px -4px rgba(0, 83, 49, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
-            transition: box-shadow 200ms ease, transform 200ms ease;
+            box-shadow: 0 1px 2px rgba(16, 40, 28, 0.03);
+            transition: border-color 180ms ease, box-shadow 180ms ease;
         }
         main .bg-white.rounded-2xl:hover {
-            box-shadow: 0 8px 24px -6px rgba(0, 83, 49, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+            border-color: #D7E0DA !important;
+            box-shadow: 0 6px 20px -8px rgba(0, 83, 49, 0.09);
+        }
+        /* Donezo active sidebar pill marker */
+        .sopo-nav-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            border-radius: 0.75rem;
+            padding: 0.56rem 0.8rem;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #64706A;
+            transition: background-color 150ms ease, color 150ms ease;
+        }
+        .sopo-nav-link:hover {
+            background-color: #EDF1EE;
+            color: #18221D;
+        }
+        .sopo-nav-link.is-active {
+            color: #111A15;
+            font-weight: 700;
+            background-color: #EEF5F1;
+        }
+        .sopo-nav-link.is-active::before {
+            content: '';
+            position: absolute;
+            left: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            border-radius: 0 9999px 9999px 0;
+            background: var(--baznas-dark);
+        }
+        .sopo-nav-link.is-active svg {
+            color: var(--baznas-green);
+        }
+        .sopo-dark-wave-card {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(34, 197, 94, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 10% 90%, rgba(16, 106, 67, 0.55) 0%, transparent 55%),
+                linear-gradient(155deg, #06281A 0%, #0A3E28 55%, #062216 100%);
         }
         /* Soft Mint Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -268,37 +313,41 @@
     <div id="sopo-top-loader" class="is-loading"></div>
 
     @php($isEmbed = request()->boolean('embed'))
-    <div class="flex min-h-screen {{ $isEmbed ? '' : 'lg:h-screen lg:overflow-hidden' }}">
+    <div class="flex min-h-screen {{ $isEmbed ? '' : 'lg:h-screen lg:overflow-hidden lg:p-3 lg:gap-3' }}">
         @if (! $isEmbed)
-        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" style="display:none;"></div>
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] lg:hidden" style="display:none;"></div>
 
-        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 transform border-r border-[#E3EBE7] bg-white shadow-sm transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 flex flex-col shrink-0">
-            <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-white" style="background: linear-gradient(135deg, var(--baznas-dark) 0%, #00812E 100%);">
-                @if ($sys?->site_logo_path)
-                    <img src="{{ asset('storage/'.$sys->site_logo_path) }}" alt="{{ $appName }}" class="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm">
-                @else
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 text-sm font-bold text-[#FDE047] shadow-sm">
-                        <i data-lucide="database" class="h-5 w-5"></i>
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-[248px] transform bg-[#F8F9F8] border-r border-[#E7EBE8] transition-transform duration-200 lg:sticky lg:top-0 lg:h-full lg:translate-x-0 lg:rounded-[22px] lg:border flex flex-col shrink-0 overflow-hidden shadow-[0_1px_3px_rgba(16,40,28,0.03)]">
+            <!-- Brand Header (Clean Light Donezo Style) -->
+            <div class="flex h-[72px] items-center justify-between px-5 shrink-0">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
+                    @if ($sys?->site_logo_path)
+                        <img src="{{ asset('storage/'.$sys->site_logo_path) }}" alt="{{ $appName }}" class="h-10 w-10 shrink-0 rounded-2xl bg-white object-contain p-1 ring-1 ring-[#E2E8E4]">
+                    @else
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm" style="background: linear-gradient(145deg, var(--baznas-dark) 0%, #16804D 100%);">
+                            <i data-lucide="database" class="h-5 w-5"></i>
+                        </div>
+                    @endif
+                    <div class="min-w-0">
+                        <div class="truncate text-[16px] font-bold tracking-tight text-[#111A15] leading-tight">{{ $appName }}</div>
+                        <div class="truncate text-[10.5px] font-medium text-[#6C7771]">{{ $appSubtitle }}</div>
                     </div>
-                @endif
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="truncate text-sm font-bold tracking-tight">{{ $appName }}</span>
-                        <span class="rounded bg-white/20 px-1.5 py-0.5 text-[9px] font-semibold">{{ $appVersion }}</span>
-                    </div>
-                    <div class="truncate text-[11px] font-medium text-emerald-100">{{ $appSubtitle }}</div>
-                </div>
+                </a>
+                <button @click="sidebarOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 lg:hidden">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
             </div>
 
-            <nav class="flex-1 space-y-1.5 overflow-y-auto px-3 py-4 text-xs">
+            <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-3 text-xs">
                 @php($authUser = auth()->user())
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-emerald-50 text-[#005331] border-l-4 border-[#00812E]' : 'text-slate-600 hover:bg-slate-100' }}">
-                    <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+                <div class="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-[#929D97]">Menu</div>
+                <a href="{{ route('dashboard') }}" class="sopo-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                    <i data-lucide="layout-grid" class="h-[17px] w-[17px] shrink-0"></i>
                     <span>Dashboard</span>
                 </a>
                 @if (\App\Support\RoleAccess::can($authUser, 'laporan.keseluruhan'))
-                    <a href="{{ route('laporan.keseluruhan') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-semibold transition {{ request()->routeIs('laporan.keseluruhan*') ? 'bg-emerald-50 text-[#005331] border-l-4 border-[#00812E]' : 'text-slate-600 hover:bg-slate-100' }}">
-                        <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+                    <a href="{{ route('laporan.keseluruhan') }}" class="sopo-nav-link {{ request()->routeIs('laporan.keseluruhan*') ? 'is-active' : '' }}">
+                        <i data-lucide="bar-chart-3" class="h-[17px] w-[17px] shrink-0"></i>
                         <span>Laporan Keseluruhan</span>
                     </a>
                 @endif
@@ -306,21 +355,21 @@
                 <!-- Group 1: Layanan Mustahik -->
                 @if (\App\Support\RoleAccess::canAny($authUser, ['permohonan', 'mustahik']))
                     <div class="pt-2">
-                        <button type="button" @click="openGroups.layanan = !openGroups.layanan" class="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                        <button type="button" @click="openGroups.layanan = !openGroups.layanan" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
                             <span>Layanan Mustahik</span>
                             <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform" :class="openGroups.layanan ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openGroups.layanan" class="mt-1 space-y-0.5">
+                        <div x-show="openGroups.layanan" class="mt-0.5 space-y-0.5">
                             @if (\App\Support\RoleAccess::can($authUser, 'permohonan'))
-                                <a href="{{ route('permohonan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('permohonan.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="folder-open" class="h-4 w-4"></i>
-                                    <span>Daftar Permohonan</span>
+                                <a href="{{ route('permohonan.index') }}" class="sopo-nav-link {{ request()->routeIs('permohonan.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="folder-open" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Daftar Permohonan</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'mustahik'))
-                                <a href="{{ route('mustahik.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('mustahik.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="users" class="h-4 w-4"></i>
-                                    <span>Data Mustahik</span>
+                                <a href="{{ route('mustahik.index') }}" class="sopo-nav-link {{ request()->routeIs('mustahik.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="users" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Data Mustahik</span>
                                 </a>
                             @endif
                         </div>
@@ -329,57 +378,57 @@
 
                 <!-- Group 2: Pleno & Penyaluran -->
                 @if (\App\Support\RoleAccess::canAny($authUser, ['pleno', 'closing', 'penyaluran', 'penyaluran-kolektif']))
-                    <div class="pt-1">
-                        <button type="button" @click="openGroups.penyaluran = !openGroups.penyaluran" class="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                    <div class="pt-1.5">
+                        <button type="button" @click="openGroups.penyaluran = !openGroups.penyaluran" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
                             <span>Pleno &amp; Penyaluran</span>
                             <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform" :class="openGroups.penyaluran ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openGroups.penyaluran" class="mt-1 space-y-0.5">
+                        <div x-show="openGroups.penyaluran" class="mt-0.5 space-y-0.5">
                             @if (\App\Support\RoleAccess::can($authUser, 'pleno'))
                                 @if ($plenoOpen)
-                                    <a href="{{ route('pleno.index') }}" title="{{ $plenoScheduleOpen ? 'Rapat Pleno (Jadwal Buka)' : 'Terkunci untuk Staf (Dibuka khusus Admin/Pimpinan)' }}" class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('pleno.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                        <span class="flex items-center gap-2.5">
-                                            <i data-lucide="gavel" class="h-4 w-4"></i>
-                                            <span>Rapat Pleno</span>
+                                    <a href="{{ route('pleno.index') }}" title="{{ $plenoScheduleOpen ? 'Rapat Pleno (Jadwal Buka)' : 'Terkunci untuk Staf (Dibuka khusus Admin/Pimpinan)' }}" class="sopo-nav-link justify-between {{ request()->routeIs('pleno.*') ? 'is-active' : '' }}">
+                                        <span class="flex items-center gap-2.5 min-w-0">
+                                            <i data-lucide="gavel" class="h-[17px] w-[17px] shrink-0"></i>
+                                            <span class="truncate">Rapat Pleno</span>
                                         </span>
                                         @if (! $plenoScheduleOpen)
-                                            <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-600" title="Terkunci untuk Staf (Buka {{ $plenoHariLabel }})"></i>
+                                            <i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-amber-600" title="Terkunci untuk Staf (Buka {{ $plenoHariLabel }})"></i>
                                         @endif
                                     </a>
                                 @else
-                                    <div title="Rapat Pleno dibuka setiap hari {{ $plenoHariLabel }} (WITA)" class="flex cursor-not-allowed items-center justify-between gap-2 rounded-lg px-3 py-2 text-slate-400 bg-slate-50/70">
+                                    <div title="Rapat Pleno dibuka setiap hari {{ $plenoHariLabel }} (WITA)" class="flex cursor-not-allowed items-center justify-between gap-2 rounded-xl px-3 py-2 text-slate-400">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="lock" class="h-4 w-4"></i>
                                             <span>Rapat Pleno</span>
                                         </span>
-                                        <span class="rounded bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">{{ $plenoHariLabel }}</span>
+                                        <span class="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">{{ $plenoHariLabel }}</span>
                                     </div>
                                 @endif
                             @endif
 
                             @if (\App\Support\RoleAccess::can($authUser, 'closing'))
-                                <a href="{{ route('closing.index') }}" title="{{ $closingScheduleOpen ? 'Closing Transaksi (Mingguan & Harian)' : 'Closing Harian terbuka | Closing Mingguan terkunci utk Staf (Buka '.$closingHariLabel.' '.$closingJamLabel.' WITA)' }}" class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('closing.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <span class="flex items-center gap-2.5">
-                                        <i data-lucide="calendar-check-2" class="h-4 w-4"></i>
-                                        <span>Closing Transaksi</span>
+                                <a href="{{ route('closing.index') }}" title="{{ $closingScheduleOpen ? 'Closing Transaksi (Mingguan & Harian)' : 'Closing Harian terbuka | Closing Mingguan terkunci utk Staf (Buka '.$closingHariLabel.' '.$closingJamLabel.' WITA)' }}" class="sopo-nav-link justify-between {{ request()->routeIs('closing.*') ? 'is-active' : '' }}">
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <i data-lucide="calendar-check-2" class="h-[17px] w-[17px] shrink-0"></i>
+                                        <span class="truncate">Closing Transaksi</span>
                                     </span>
                                     @if (! $closingScheduleOpen && \App\Support\RoleAccess::can($authUser, 'closing.mingguan'))
-                                        <i data-lucide="lock" class="h-3.5 w-3.5 text-amber-600" title="Closing Mingguan terkunci utk Staf (Buka {{ $closingHariLabel }} {{ $closingJamLabel }} WITA)"></i>
+                                        <i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-amber-600" title="Closing Mingguan terkunci utk Staf (Buka {{ $closingHariLabel }} {{ $closingJamLabel }} WITA)"></i>
                                     @endif
                                 </a>
                             @endif
 
                             @if (\App\Support\RoleAccess::can($authUser, 'penyaluran'))
-                                <a href="{{ route('penyaluran.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('penyaluran.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="hand-heart" class="h-4 w-4"></i>
-                                    <span>Penyaluran Bantuan</span>
+                                <a href="{{ route('penyaluran.index') }}" class="sopo-nav-link {{ request()->routeIs('penyaluran.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="hand-heart" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Penyaluran Bantuan</span>
                                 </a>
                             @endif
 
                             @if (\App\Support\RoleAccess::can($authUser, 'penyaluran-kolektif'))
-                                <a href="{{ route('penyaluran-kolektif.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('penyaluran-kolektif.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="table-2" class="h-4 w-4"></i>
-                                    <span>Daftar Penyaluran Kolektif</span>
+                                <a href="{{ route('penyaluran-kolektif.index') }}" class="sopo-nav-link {{ request()->routeIs('penyaluran-kolektif.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="table-2" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Penyaluran Kolektif</span>
                                 </a>
                             @endif
                         </div>
@@ -388,22 +437,22 @@
 
                 <!-- Group 3: Keuangan Amil & SPPD -->
                 @if (\App\Support\RoleAccess::canAny($authUser, ['dana-amil', 'sppd']))
-                    <div class="pt-1">
-                        <button type="button" @click="openGroups.amil_sppd = !openGroups.amil_sppd" class="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                    <div class="pt-1.5">
+                        <button type="button" @click="openGroups.amil_sppd = !openGroups.amil_sppd" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
                             <span>Dana Amil &amp; SPPD</span>
                             <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform" :class="openGroups.amil_sppd ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openGroups.amil_sppd" class="mt-1 space-y-0.5">
+                        <div x-show="openGroups.amil_sppd" class="mt-0.5 space-y-0.5">
                             @if (\App\Support\RoleAccess::can($authUser, 'dana-amil'))
-                                <a href="{{ route('dana-amil.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('dana-amil.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="wallet" class="h-4 w-4"></i>
-                                    <span>Pengajuan Dana Amil</span>
+                                <a href="{{ route('dana-amil.index') }}" class="sopo-nav-link {{ request()->routeIs('dana-amil.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="wallet" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Pengajuan Dana Amil</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'sppd'))
-                                <a href="{{ route('sppd.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('sppd.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="briefcase" class="h-4 w-4"></i>
-                                    <span>SPPD</span>
+                                <a href="{{ route('sppd.index') }}" class="sopo-nav-link {{ request()->routeIs('sppd.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="briefcase" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">SPPD</span>
                                 </a>
                             @endif
                         </div>
@@ -412,22 +461,22 @@
 
                 <!-- Group 4: Dokumentasi Kegiatan -->
                 @if (\App\Support\RoleAccess::canAny($authUser, ['berita-acara-kegiatan', 'presensi']))
-                    <div class="pt-1">
-                        <button type="button" @click="openGroups.dokumentasi = !openGroups.dokumentasi" class="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                    <div class="pt-1.5">
+                        <button type="button" @click="openGroups.dokumentasi = !openGroups.dokumentasi" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
                             <span>Dokumentasi</span>
                             <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform" :class="openGroups.dokumentasi ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openGroups.dokumentasi" class="mt-1 space-y-0.5">
+                        <div x-show="openGroups.dokumentasi" class="mt-0.5 space-y-0.5">
                             @if (\App\Support\RoleAccess::can($authUser, 'berita-acara-kegiatan'))
-                                <a href="{{ route('berita-acara-kegiatan.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('berita-acara-kegiatan.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="file-check-2" class="h-4 w-4"></i>
-                                    <span>Berita Acara Kegiatan</span>
+                                <a href="{{ route('berita-acara-kegiatan.index') }}" class="sopo-nav-link {{ request()->routeIs('berita-acara-kegiatan.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="file-check-2" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Berita Acara Kegiatan</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'presensi'))
-                                <a href="{{ route('presensi.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('presensi.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="qr-code" class="h-4 w-4"></i>
-                                    <span>Presensi Staf (QR &amp; GPS)</span>
+                                <a href="{{ route('presensi.index') }}" class="sopo-nav-link {{ request()->routeIs('presensi.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="qr-code" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Presensi Staf</span>
                                 </a>
                             @endif
                         </div>
@@ -436,116 +485,106 @@
 
                 <!-- Group 5: Pengaturan & Referensi -->
                 @if (\App\Support\RoleAccess::canAny($authUser, ['master.program', 'master.status', 'master.sppd', 'master.users', 'master.pengaturan-dokumen', 'master.sistem']))
-                    <div class="pt-1">
-                        <button type="button" @click="openGroups.referensi = !openGroups.referensi" class="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600">
-                            <span>Pengaturan &amp; Referensi</span>
+                    <div class="pt-1.5">
+                        <button type="button" @click="openGroups.referensi = !openGroups.referensi" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
+                            <span>Umum &amp; Referensi</span>
                             <i data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform" :class="openGroups.referensi ? 'rotate-180' : ''"></i>
                         </button>
-                        <div x-show="openGroups.referensi" class="mt-1 space-y-0.5">
+                        <div x-show="openGroups.referensi" class="mt-0.5 space-y-0.5">
                             @if (\App\Support\RoleAccess::can($authUser, 'master.program'))
-                                <a href="{{ route('master.program.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.program.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="layers" class="h-4 w-4"></i>
-                                    <span>Program, Jenis &amp; Syarat</span>
+                                <a href="{{ route('master.program.index') }}" class="sopo-nav-link {{ request()->routeIs('master.program.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="layers" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Program &amp; Syarat</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'master.status'))
-                                <a href="{{ route('master.status.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.status.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="git-commit-horizontal" class="h-4 w-4"></i>
-                                    <span>Tahapan Status Berkas</span>
+                                <a href="{{ route('master.status.index') }}" class="sopo-nav-link {{ request()->routeIs('master.status.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="git-commit-horizontal" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Tahapan Status</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'master.sppd'))
-                                <a href="{{ route('master.sppd.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.sppd.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="user-check" class="h-4 w-4"></i>
-                                    <span>Daftar Pegawai</span>
+                                <a href="{{ route('master.sppd.index') }}" class="sopo-nav-link {{ request()->routeIs('master.sppd.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="user-check" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Daftar Pegawai</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'master.users'))
-                                <a href="{{ route('master.users.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.users.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="shield-check" class="h-4 w-4"></i>
-                                    <span>Pengguna &amp; Jabatan</span>
+                                <a href="{{ route('master.users.index') }}" class="sopo-nav-link {{ request()->routeIs('master.users.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="shield-check" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Pengguna &amp; Jabatan</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'master.pengaturan-dokumen'))
-                                <a href="{{ route('master.pengaturan-dokumen.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.pengaturan-dokumen.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="file-cog" class="h-4 w-4"></i>
-                                    <span>Pengaturan Dokumen &amp; KOP</span>
+                                <a href="{{ route('master.pengaturan-dokumen.index') }}" class="sopo-nav-link {{ request()->routeIs('master.pengaturan-dokumen.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="file-cog" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Dokumen &amp; KOP</span>
                                 </a>
                             @endif
                             @if (\App\Support\RoleAccess::can($authUser, 'master.sistem'))
-                                <a href="{{ route('master.sistem.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition {{ request()->routeIs('master.sistem.*') ? 'bg-emerald-50 text-[#005331] font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
-                                    <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
-                                    <span>Pengaturan Sistem &amp; API</span>
+                                <a href="{{ route('master.sistem.index') }}" class="sopo-nav-link {{ request()->routeIs('master.sistem.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="sliders-horizontal" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Pengaturan Sistem</span>
                                 </a>
                             @endif
                         </div>
                     </div>
                 @endif
 
-                <!-- Portal Publik -->
-                <div class="pt-2 border-t border-slate-100">
-                    <a href="{{ route('public.tracking') }}" target="_blank" class="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-slate-100 transition">
-                        <i data-lucide="search-check" class="h-4 w-4"></i>
-                        <span>Cek Progres Publik</span>
-                        <i data-lucide="external-link" class="h-3 w-3 ml-auto text-slate-400"></i>
-                    </a>
+                <div class="pt-1">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="sopo-nav-link w-full text-left hover:text-rose-700 hover:bg-rose-50/70">
+                            <i data-lucide="log-out" class="h-[17px] w-[17px] shrink-0"></i>
+                            <span>Keluar Sistem</span>
+                        </button>
+                    </form>
                 </div>
             </nav>
 
-            <div class="border-t border-slate-200 p-4 bg-slate-50">
-                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-xl p-1.5 -m-1.5 transition hover:bg-slate-200/60" title="Buka Profil Saya">
-                    <div class="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-emerald-200 bg-emerald-100 flex items-center justify-center text-xs font-bold text-[#005331]">
-                        @if (auth()->user()->avatar_url)
-                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="h-full w-full object-cover">
-                        @else
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        @endif
+            <!-- Donezo-style Bottom Feature Card (Dark Emerald Wave) -->
+            <div class="p-3 pt-1 shrink-0">
+                <div class="sopo-dark-wave-card rounded-[20px] p-4 text-white">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-emerald-200 mb-2.5">
+                        <i data-lucide="smartphone" class="h-4 w-4"></i>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate text-xs font-bold text-slate-900">{{ auth()->user()->name }}</div>
-                        <div class="truncate text-[11px] font-medium text-[#00812E]">{{ auth()->user()->roles->pluck('name')->implode(', ') ?: 'Petugas' }}</div>
-                    </div>
-                    <i data-lucide="user-cog" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>
-                </a>
-                <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                    @csrf
-                    <button type="submit" class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
-                        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
-                        Keluar Sistem
-                    </button>
-                </form>
+                    <div class="text-[13px] font-bold leading-snug">Presensi &amp; Tracking</div>
+                    <div class="mt-0.5 text-[10.5px] text-emerald-100/80">Akses cepat QR &amp; cek berkas</div>
+                    <a href="{{ route('presensi.scan') }}" target="_blank" class="mt-3 flex w-full items-center justify-center rounded-full bg-[#136E43] hover:bg-[#198552] px-3 py-2 text-[11.5px] font-semibold text-white transition">
+                        Buka Presensi
+                    </a>
+                </div>
             </div>
         </aside>
         @endif
 
-        <div class="flex flex-1 flex-col min-w-0 {{ $isEmbed ? '' : 'lg:h-screen lg:overflow-hidden' }}">
+        <div class="flex flex-1 flex-col min-w-0 {{ $isEmbed ? '' : 'lg:h-full lg:overflow-hidden lg:gap-3' }}">
             @if (! $isEmbed)
-            <!-- Header Bar with BAZNAS emerald gradient accent -->
-            <header class="shrink-0 z-20 flex h-16 items-center justify-between border-b border-[#E3EBE7] bg-white/95 backdrop-blur px-4 sm:px-6 shadow-[0_1px_8px_rgba(0,83,49,0.04)]" style="border-top: 3px solid var(--baznas-dark);">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button @click="sidebarOpen = true" class="rounded-lg border border-slate-200 p-2 text-slate-600 lg:hidden">
+            <!-- Header Bar (Donezo Floating Rounded Topbar) -->
+            <header class="shrink-0 z-20 flex h-[68px] items-center justify-between gap-3 bg-white border-b border-[#E7EBE8] px-4 sm:px-5 lg:rounded-[20px] lg:border shadow-[0_1px_2px_rgba(16,40,28,0.03)]">
+                <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+                    <button @click="sidebarOpen = true" class="rounded-full border border-[#E7EBE8] p-2 text-slate-600 hover:bg-slate-50 lg:hidden">
                         <i data-lucide="menu" class="h-5 w-5"></i>
                     </button>
-                    <h1 class="truncate text-base font-bold sm:text-lg" style="color: var(--baznas-dark);">@yield('header', 'Dashboard')</h1>
+                    <form method="GET" action="{{ route('permohonan.index') }}" class="hidden sm:flex items-center gap-2.5 w-full rounded-full bg-[#F5F7F6] border border-[#E7EBE8] px-4 py-2 focus-within:border-[#106A43] focus-within:bg-white transition">
+                        <i data-lucide="search" class="h-4 w-4 text-slate-400 shrink-0"></i>
+                        <input type="text" name="search" placeholder="Cari permohonan atau mustahik..." class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+                        <span class="hidden md:inline-flex shrink-0 items-center rounded-md bg-white border border-[#E2E8E4] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">⌘ F</span>
+                    </form>
+                    <h1 class="truncate text-sm font-bold text-[#111A15] sm:hidden">@yield('header', 'Dashboard')</h1>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-3 text-xs">
-                    <div class="hidden md:flex items-center gap-1.5 text-slate-500">
-                        <i data-lucide="calendar" class="h-3.5 w-3.5 text-[#00812E]"></i>
-                        <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-                    </div>
-
-                    <!-- Apa yang Baru / Versi -->
-                    <button type="button" @click="changelogOpen = true" class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-[#005331] hover:bg-emerald-100 transition" title="Lihat versi & apa yang baru">
-                        <i data-lucide="sparkles" class="h-3 w-3 text-[#00812E]"></i>
-                        <span>{{ $appVersion }}</span>
-                    </button>
+                <div class="flex items-center gap-2 sm:gap-2.5 text-xs shrink-0">
+                    <!-- Cek Progres Publik Quick Circle -->
+                    <a href="{{ route('public.tracking') }}" target="_blank" class="hidden sm:flex h-10 w-10 items-center justify-center rounded-full border border-[#E7EBE8] bg-white text-slate-600 hover:bg-[#F5F7F6] transition" title="Cek Progres Publik">
+                        <i data-lucide="search-check" class="h-[17px] w-[17px]"></i>
+                    </a>
 
                     <!-- Lonceng Notifikasi Administrasi -->
                     <div class="relative">
-                        <button type="button" @click="notifOpen = !notifOpen; if (notifOpen) fetchNotif();" class="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 transition" title="Notifikasi Administrasi">
-                            <i data-lucide="bell" class="h-4 w-4"></i>
-                            <span x-show="unreadCount > 0 || (pendingSummary.total_pending || 0) > 0" x-text="unreadCount > 0 ? unreadCount : pendingSummary.total_pending" class="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white" style="display:none;"></span>
+                        <button type="button" @click="notifOpen = !notifOpen; if (notifOpen) fetchNotif();" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#E7EBE8] bg-white text-slate-600 hover:bg-[#F5F7F6] transition" title="Notifikasi Administrasi">
+                            <i data-lucide="bell" class="h-[17px] w-[17px]"></i>
+                            <span x-show="unreadCount > 0 || (pendingSummary.total_pending || 0) > 0" x-text="unreadCount > 0 ? unreadCount : pendingSummary.total_pending" class="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white" style="display:none;"></span>
                         </button>
 
                         <div x-show="notifOpen" @click.away="notifOpen = false" style="display:none;" class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
@@ -588,11 +627,26 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- User Profile in Header (Donezo Top-Right Style) -->
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 sm:pr-3 hover:bg-[#F5F7F6] transition" title="Buka Profil Saya">
+                        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-[#EAF4EE] bg-[#EAF4EE] flex items-center justify-center text-xs font-bold text-[#005331]">
+                            @if (auth()->user()->avatar_url)
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="h-full w-full object-cover">
+                            @else
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            @endif
+                        </div>
+                        <div class="hidden md:block text-left leading-tight max-w-[150px]">
+                            <div class="truncate text-[12.5px] font-bold text-[#111A15]">{{ auth()->user()->name }}</div>
+                            <div class="truncate text-[10.5px] text-[#6C7771]">{{ auth()->user()->email }}</div>
+                        </div>
+                    </a>
                 </div>
             </header>
             @endif
 
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 p14-reveal-surface" id="sopo-main-surface">
+            <main class="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 lg:rounded-[22px] lg:bg-[#F8F9F8] lg:border lg:border-[#E7EBE8] p14-reveal-surface" id="sopo-main-surface">
                 @if (session('success'))
                     <div class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-[#005331]">
                         <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-[#00812E]"></i>
@@ -627,11 +681,11 @@
             </main>
 
             @if (! $isEmbed)
-            <footer class="shrink-0 border-t border-[#E3EBE7] bg-white px-4 py-3 sm:px-6 text-[11px] text-slate-500">
+            <footer class="shrink-0 bg-white border-t border-[#E7EBE8] px-5 py-2.5 text-[11px] text-[#6C7771] lg:rounded-[16px] lg:border shadow-[0_1px_2px_rgba(16,40,28,0.02)]">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>&copy; {{ date('Y') }} {{ $footerText }}</div>
                     <div class="flex items-center gap-3">
-                        <span class="rounded-full bg-[#EAF7EF] px-2.5 py-0.5 font-semibold text-[#005331]">{{ $appVersion }}</span>
+                        <span class="rounded-full bg-[#EAF4EE] px-2.5 py-0.5 font-semibold text-[#005331]">{{ $appVersion }}</span>
                         <button type="button" @click="changelogOpen = true" class="font-semibold text-[#00812E] hover:underline">Apa yang Baru?</button>
                     </div>
                 </div>
