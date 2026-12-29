@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,6 +84,7 @@ class LoginController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+        AuditLogger::log('LOGIN', 'Autentikasi', 'Login ke sistem menggunakan username/password.', $request, auth()->user());
 
         return redirect()->intended(route('dashboard'));
     }
@@ -126,12 +128,16 @@ class LoginController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        AuditLogger::log('LOGIN_GOOGLE', 'Autentikasi', "Login ke sistem menggunakan akun Google ({$googleUser['email']}).", $request, $user);
 
         return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        if (auth()->check()) {
+            AuditLogger::log('LOGOUT', 'Autentikasi', 'Keluar (logout) dari sistem.', $request, auth()->user());
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

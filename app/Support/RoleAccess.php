@@ -38,6 +38,7 @@ class RoleAccess
             'master.users' => 'Pengguna & Hak Akses (RBAC)',
             'master.pengaturan-dokumen' => 'Pengaturan Dokumen & KOP',
             'master.sistem' => 'Pengaturan Sistem & API',
+            'audit-log' => 'Log Aktivitas / Audit Log',
         ],
     ];
 
@@ -123,6 +124,9 @@ class RoleAccess
         ],
         'master.sistem' => [
             'Super Admin',
+        ],
+        'audit-log' => [
+            'Super Admin', 'Admin', 'Pimpinan',
         ],
     ];
 
@@ -234,6 +238,7 @@ class RoleAccess
             'master.users.' => 'master.users',
             'master.pengaturan-dokumen.' => 'master.pengaturan-dokumen',
             'master.sistem.' => 'master.sistem',
+            'audit-log.' => 'audit-log',
         ];
 
         foreach ($prefixes as $prefix => $menuKey) {

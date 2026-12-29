@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Api\NotifikasiApiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BeritaAcaraKegiatanController;
@@ -214,6 +215,11 @@ Route::middleware(['auth', \App\Http\Middleware\CheckMenuAccess::class])->group(
     Route::post('/d/p7r/manual', [PresensiController::class, 'storeManual'])->name('presensi.manual.store');
     Route::get('/d/p7r/pdf', [PresensiController::class, 'pdfRekap'])->name('presensi.pdf');
     Route::delete('/d/p7r/{presensi}', [PresensiController::class, 'destroy'])->name('presensi.destroy');
+
+    // Log Aktivitas / Audit Log
+    Route::get('/d/a7l', [ActivityLogController::class, 'index'])->name('audit-log.index');
+    Route::get('/d/a7l/data', [ActivityLogController::class, 'data'])->name('audit-log.data');
+    Route::delete('/d/a7l/prune', [ActivityLogController::class, 'prune'])->name('audit-log.prune');
 
     // Master Data Dinamis (CRUD)
     Route::prefix('master')->name('master.')->group(function () {

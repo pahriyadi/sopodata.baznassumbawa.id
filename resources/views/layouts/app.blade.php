@@ -18,7 +18,7 @@
         request()->routeIs('pleno.*', 'closing.*', 'penyaluran.*', 'penyaluran-kolektif.*') => 'penyaluran',
         request()->routeIs('dana-amil.*', 'sppd.*') => 'amil_sppd',
         request()->routeIs('berita-acara-kegiatan.*', 'presensi.*') => 'dokumentasi',
-        request()->routeIs('master.*') => 'referensi',
+        request()->routeIs('master.*', 'audit-log.*') => 'referensi',
         default => 'utama',
     };
 
@@ -484,7 +484,7 @@
                 @endif
 
                 <!-- Group 5: Pengaturan & Referensi -->
-                @if (\App\Support\RoleAccess::canAny($authUser, ['master.program', 'master.status', 'master.sppd', 'master.users', 'master.pengaturan-dokumen', 'master.sistem']))
+                @if (\App\Support\RoleAccess::canAny($authUser, ['master.program', 'master.status', 'master.sppd', 'master.users', 'master.pengaturan-dokumen', 'master.sistem', 'audit-log']))
                     <div class="pt-1.5">
                         <button type="button" @click="openGroups.referensi = !openGroups.referensi" class="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#929D97] hover:text-[#4F5A54]">
                             <span>Umum &amp; Referensi</span>
@@ -525,6 +525,12 @@
                                 <a href="{{ route('master.sistem.index') }}" class="sopo-nav-link {{ request()->routeIs('master.sistem.*') ? 'is-active' : '' }}">
                                     <i data-lucide="sliders-horizontal" class="h-[17px] w-[17px] shrink-0"></i>
                                     <span class="truncate">Pengaturan Sistem</span>
+                                </a>
+                            @endif
+                            @if (\App\Support\RoleAccess::can($authUser, 'audit-log'))
+                                <a href="{{ route('audit-log.index') }}" class="sopo-nav-link {{ request()->routeIs('audit-log.*') ? 'is-active' : '' }}">
+                                    <i data-lucide="history" class="h-[17px] w-[17px] shrink-0"></i>
+                                    <span class="truncate">Log Aktivitas</span>
                                 </a>
                             @endif
                         </div>
